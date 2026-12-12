@@ -8,6 +8,21 @@
 
 ---
 
+## Baixar e jogar
+
+### ⬇️ [Baixar o vblank.lab.exe](https://github.com/vblank-lab/vblank/releases/latest/download/vblank.lab.exe)
+
+1. Baixe o `vblank.lab.exe`. É um arquivo só: sem instalador, sem administrador, sem baixar código.
+2. Abra. Se o Windows avisar que não conhece o programa, clique em **Mais informações** e em **Executar assim mesmo** (o exe ainda não tem certificado pago).
+3. Escolha a pasta do **seu próprio dump** do jogo. O launcher baixa a build sozinho.
+4. Escolha a qualidade e aperte **Jogar**.
+
+A primeira abertura monta os shaders e pode levar de 10 a 40 minutos, ou mais em PCs lentos. As próximas são rápidas.
+
+**É a primeira versão, ainda em teste.** Só foi testada na nossa máquina de referência (AMD RX 6600M). Defeitos conhecidos: pontilhado e rastro atrás de carros em movimento, e imagem repetida embaixo do carro com a geração de quadros ligada (**F11** liga e desliga; começa desligada).
+
+Mais detalhes em [launcher/README.md](launcher/README.md). O código-fonte da build vai junto em cada [release](https://github.com/vblank-lab/vblank/releases).
+
 ## O que é
 
 O **vblank.lab** é um laboratório aberto de **desempenho e lisura de imagem** para o port de PC que a comunidade vem construindo.
@@ -28,16 +43,17 @@ Máquina de referência: Xeon E5-2680 v4 · 16 GB · RX 6600M 8 GB · 1080p, tes
 
 | | Ideia | Estado |
 |---|---|---|
-| **config1** | Imagem fiel ao original (1:1) com o máximo de FPS e estabilidade. Só entra otimização que não muda a imagem. | foco atual |
-| **config2** | Para PC bem fraco: troca um pouco de qualidade por FPS, com cada corte escolhido a dedo. | futura |
+| **config1** | Imagem fiel ao original (1:1) com o máximo de FPS e estabilidade. Só entra otimização que não muda a imagem. | no launcher como **Fiel 1:1** |
+| **config2** | Para PC bem fraco: troca um pouco de qualidade por FPS, com cada corte escolhido a dedo. | primeira versão no launcher, como **Leve** |
 
 ## O que este repositório NÃO tem
 
-- **Nenhum arquivo do jogo**, dump, asset, executável ou conteúdo de terceiros. Nunca vamos distribuir isso.
+- **Nenhum arquivo do jogo**: nem dump, nem asset, nem o executável. Nunca vamos distribuir isso.
+- A build traz shaders de substituição, vindos do larp e ajustados por nós. Boa parte foi traduzida dos shaders do jogo, como nos outros ports da comunidade.
 - Para usar qualquer build você precisa ter a sua **própria cópia legítima** do jogo.
 - Projeto independente, sem relação com a desenvolvedora ou a editora do jogo.
 
-O código, quando publicado, seguirá a licença dos projetos em que se baseia (GPL-3.0), com crédito a cada um deles.
+O código segue a licença dos projetos em que se baseia (GPL-3.0, veja [LICENSE](LICENSE)), com crédito a cada um deles.
 
 ## Acompanhe
 
@@ -47,4 +63,4 @@ O código, quando publicado, seguirá a licença dos projetos em que se baseia (
 
 ---
 
-<sub>English: vblank.lab is an open performance & frame-pacing lab for the community PC port. Our build is not written from scratch: it builds on several community projects, audits every new release and adds our own measured fixes. Goal: smooth and faithful (1:1) on modest hardware. No game files, dumps or third-party assets are ever distributed here; you need your own legitimate copy.</sub>
+<sub>English: vblank.lab is an open performance & frame-pacing lab for the community PC port. Our build is not written from scratch: it builds on several community projects, audits every new release and adds our own measured fixes. Goal: smooth and faithful (1:1) on modest hardware. Just download vblank.lab.exe and point it to your own dump: it fetches the build by itself. No game files or dumps are distributed here; the build ships replacement shaders, many of them translated from the game's own, as other community ports do; you need your own legitimate copy.</sub>

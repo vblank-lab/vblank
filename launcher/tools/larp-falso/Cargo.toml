@@ -1,0 +1,10 @@
+[package]
+name = "larp-falso"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Exe de teste da build falsa: só grava os argumentos e o ambiente recebidos."
+
+[[bin]]
+name = "larp-falso"
+path = "src/main.rs"

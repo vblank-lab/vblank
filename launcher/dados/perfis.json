@@ -1,0 +1,119 @@
+{
+  "esquema": 1,
+  "versao": "2026-12-12",
+  "nota": "Perfis = variáveis de ambiente do larp. fiel = config1 (1:1, mantém o ray tracing do console); leve = config2 (misto: ray tracing só onde aparece; placa sem ray tracing usa só truques, o programa escolhe pela placa); media/maxima ficam guardadas, fora da tela. Frame generation desligada; ray tracing nunca desligado inteiro.",
+  "menu_de_mods": false,
+  "lancamento": {
+    "exe": "bin/larp.exe",
+    "args": [
+      "run",
+      "{jogo_exe}",
+      "--execute",
+      "--console",
+      "series-s",
+      "--",
+      "-skipToIIS"
+    ],
+    "pouca_vram": {
+      "abaixo_de_mb": 11500,
+      "args": [
+        "--stream-budget",
+        "2500"
+      ]
+    }
+  },
+  "sem_fsr4": {
+    "LARP_FSR_VERSION": "3"
+  },
+  "comum": {
+    "LARP_WAIT_SPIN_US": "50",
+    "LARP_MWAITX_PATCH": "1",
+    "LARP_KEPT_MIPS_MB": "256",
+    "LARP_OPT_TEX_POOL": "1",
+    "LARP_UPSCALER": "fsr",
+    "LARP_CLZERO_PATCH": "1",
+    "LARP_OPT_FAST_VIEWS": "1",
+    "LARP_CLZERO_PTR_LOOP": "1",
+    "LARP_OPT_ASYNC_COPY": "1",
+    "LARP_OPT_FAST_BIND": "1",
+    "LARP_HEAP_DEDUP": "1",
+    "LARP_FSR_VERSION": "4",
+    "LARP_FRAME_THREAD_PRIORITY": "1",
+    "LARP_AUDIO_DECODE_THREAD": "1",
+    "LARP_LOD_HOLD": "1",
+    "LARP_FRAME_GENERATOR": "fsr",
+    "LARP_OPT_ASYNC_RESET": "1",
+    "LARP_SSE4A_PATCH": "1",
+    "LARP_COPY_RUNS_ORDERED": "1",
+    "LARP_NO_MODS": "1",
+    "LARP_D3D12_DRED": "1",
+    "LARP_PIPELINE_WAIT_MS": "8",
+    "LARP_FRAME_RATE": "30",
+    "LARP_OPT_FAST_STAND": "1",
+    "LARP_RT_HOLD_FRAMES": "0",
+    "LARP_STALL_S": "10",
+    "LARP_DISPLAY_MODE": "borderless",
+    "GELLHORN_PACING": "1",
+    "LARP_MIPS_PRECREATE": "1",
+    "LARP_FG_VSYNC": "0",
+    "LARP_SHARPENING": "0",
+    "LARP_DS_TRIGGERS": "1",
+    "LARP_PROMPTS": "auto",
+    "LARP_TRAINER": "1"
+  },
+  "perfis": [
+    {
+      "id": "fiel",
+      "origem": "env-config1.txt",
+      "env": {
+        "LARP_UPSCALER_SCALE": "balanced",
+        "LARP_DEFER_LISTS": "1",
+        "GELLHORN_FG_BESIDE": "1",
+        "LARP_SMALLCARD_RESERVE": "1",
+        "LARP_NATIVE_F16": "0",
+        "LARP_F16_SHORT": "1"
+      }
+    },
+    {
+      "id": "leve",
+      "origem": "env-config2-rt.txt",
+      "env": {
+        "LARP_UPSCALER_SCALE": "quality",
+        "LARP_DRAW_SCALE": "0.7",
+        "LARP_DRAW_SCALE_AUTO": "30",
+        "LARP_DRAW_SCALE_MIN": "0.35",
+        "LARP_POPULATION_LIVE": "1",
+        "LARP_CROWD_DENSITY": "0.5",
+        "LARP_TRAFFIC_DENSITY": "0.5",
+        "LARP_TITLE_SETTINGS": "shadow_particle_shadows=off,shadow_grass_shadows=low,shadow_alpha_shadow_quality=low,fur_display_quality=low,hair_simulation_quality=low,hair_gpu_memory_budget=low"
+      }
+    },
+    {
+      "id": "media",
+      "origem": "env-config2-medio.txt",
+      "env": {
+        "LARP_UPSCALER_SCALE": "balanced",
+        "LARP_DRAW_SCALE": "0.5",
+        "LARP_DRAW_SCALE_AUTO": "30",
+        "LARP_DRAW_SCALE_MIN": "0.35",
+        "LARP_POPULATION_LIVE": "1",
+        "LARP_CROWD_DENSITY": "0.35",
+        "LARP_TRAFFIC_DENSITY": "0.35",
+        "LARP_TITLE_SETTINGS": "shadow_particle_shadows=off,shadow_grass_shadows=low,shadow_alpha_shadow_quality=low,fur_display_quality=low,hair_simulation_quality=low,hair_gpu_memory_budget=low,shadow_long_shadows=off,local_shadow_quality=low,volumetrics_quality=low,ssro_sample_count=2,water_reflection_res_x=256,water_reflection_res_y=128,water_reflection_ssr=off,lens_flares_screen_res_div_exponent=2,imposter_quality=low,tree_tessellation_enabled=off,alpha_transmission=low,decal_quality=low"
+      }
+    },
+    {
+      "id": "maxima",
+      "origem": "env-config2-max.txt",
+      "env": {
+        "LARP_UPSCALER_SCALE": "balanced",
+        "LARP_DRAW_SCALE": "0.35",
+        "LARP_DRAW_SCALE_MIN": "0.35",
+        "LARP_POPULATION_LIVE": "1",
+        "LARP_CROWD_DENSITY": "0.2",
+        "LARP_TRAFFIC_DENSITY": "0.2",
+        "LARP_TITLE_SETTINGS": "directional_shadow_quality=low,local_shadow_quality=low,shadow_soft_shadows=low,shadow_long_shadows=off,world_height_shadow_quality=0,directional_screen_space_shadow_quality=0,shadow_alpha_shadow_quality=low,shadow_alpha_tinted_shadows=off,shadow_grass_shadows=low,shadow_particle_shadows=off,volumetrics_quality=low,volumetrics_lighting_quality=low,volumetrics_raymarch_resolution_unclamped=off,reflection_quality=low,mirror_quality=low,ssro_sample_count=1,water_quality=low,water_reflection_res_x=128,water_reflection_res_y=64,water_reflection_ssr=off,water_tessellation_quality=low,water_surface_wave_sim_quality=low,particle_quality=low,lens_flares_screen_res_div_exponent=4,global_illumination_quality=low,subsurface_scatter_quality=low,deepsurface_quality=low,decal_quality=low,pom_quality=low,tessellation=low,grass_lod=0.1,tree_quality=low,tree_tessellation_enabled=off,imposter_quality=low,alpha_transmission=low,vehicle_hd_count=1,fur_display_quality=low,hair_simulation_quality=low,hair_gpu_memory_budget=low,rt_directional_shadows=low,rt_local_shadows=low,rt_lod_light_shadows=off,rt_dynamic_shadows=off"
+      }
+    }
+  ]
+}

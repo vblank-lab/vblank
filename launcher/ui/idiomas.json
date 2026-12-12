@@ -1,0 +1,434 @@
+[
+ {
+  "codigo": "pt-BR",
+  "nome": "Português (Brasil)",
+  "rtl": false,
+  "windows": [
+   "pt-br",
+   "pt"
+  ],
+  "webview": "Falta um componente gratuito da Microsoft, o WebView2, que desenha a janela do launcher. Abrir a página oficial para baixar? Depois de instalar, abra o vblank.lab de novo."
+ },
+ {
+  "codigo": "en",
+  "nome": "English",
+  "rtl": false,
+  "windows": [
+   "en"
+  ],
+  "webview": "A free Microsoft component is missing: WebView2, which draws the launcher window. Open the official download page? After installing it, open vblank.lab again."
+ },
+ {
+  "codigo": "es",
+  "nome": "Español (España)",
+  "rtl": false,
+  "windows": [
+   "es",
+   "es-es"
+  ],
+  "webview": "Falta un componente gratuito de Microsoft, WebView2, que dibuja la ventana del launcher. ¿Abrir la página oficial de descarga? Después de instalarlo, abre vblank.lab otra vez."
+ },
+ {
+  "codigo": "es-419",
+  "nome": "Español (Latinoamérica)",
+  "rtl": false,
+  "windows": [
+   "es-419",
+   "es-mx",
+   "es-ar",
+   "es-co",
+   "es-cl",
+   "es-pe",
+   "es-ve",
+   "es-us",
+   "es-ec",
+   "es-gt",
+   "es-cu",
+   "es-bo",
+   "es-do",
+   "es-hn",
+   "es-py",
+   "es-sv",
+   "es-ni",
+   "es-cr",
+   "es-pa",
+   "es-uy",
+   "es-pr"
+  ],
+  "webview": "Falta un componente gratuito de Microsoft: WebView2, que dibuja la ventana del launcher. ¿Abrir la página oficial de descarga? Después de instalarlo, abre vblank.lab otra vez."
+ },
+ {
+  "codigo": "pt-PT",
+  "nome": "Português (Portugal)",
+  "rtl": false,
+  "windows": [
+   "pt-pt",
+   "pt-ao",
+   "pt-mz"
+  ],
+  "webview": "Falta um componente gratuito da Microsoft: o WebView2, que desenha a janela do launcher. Abrir a página oficial de transferência? Depois de o instalar, abra o vblank.lab outra vez."
+ },
+ {
+  "codigo": "fr",
+  "nome": "Français",
+  "rtl": false,
+  "windows": [
+   "fr"
+  ],
+  "webview": "Il manque un composant gratuit de Microsoft, WebView2, qui dessine la fenêtre du launcher. Ouvrir la page officielle de téléchargement ? Après l'installation, rouvrez vblank.lab."
+ },
+ {
+  "codigo": "de",
+  "nome": "Deutsch",
+  "rtl": false,
+  "windows": [
+   "de"
+  ],
+  "webview": "Es fehlt WebView2, eine kostenlose Komponente von Microsoft, die das Fenster des Launchers zeichnet. Offizielle Download-Seite öffnen? Öffne vblank.lab nach der Installation erneut."
+ },
+ {
+  "codigo": "it",
+  "nome": "Italiano",
+  "rtl": false,
+  "windows": [
+   "it"
+  ],
+  "webview": "Manca un componente gratuito di Microsoft, WebView2, che disegna la finestra del launcher. Aprire la pagina ufficiale per scaricarlo? Dopo l'installazione, riapri vblank.lab."
+ },
+ {
+  "codigo": "ru",
+  "nome": "Русский",
+  "rtl": false,
+  "windows": [
+   "ru"
+  ],
+  "webview": "Не хватает бесплатного компонента Microsoft WebView2, который рисует окно лаунчера. Открыть официальную страницу загрузки? После установки снова откройте vblank.lab."
+ },
+ {
+  "codigo": "uk",
+  "nome": "Українська",
+  "rtl": false,
+  "windows": [
+   "uk"
+  ],
+  "webview": "Бракує безкоштовного компонента Microsoft: WebView2, який малює вікно launcher. Відкрити офіційну сторінку завантаження? Після встановлення відкрийте vblank.lab знову."
+ },
+ {
+  "codigo": "pl",
+  "nome": "Polski",
+  "rtl": false,
+  "windows": [
+   "pl"
+  ],
+  "webview": "Brakuje darmowego składnika Microsoft, WebView2, który rysuje okno launchera. Otworzyć oficjalną stronę pobierania? Po instalacji otwórz vblank.lab ponownie."
+ },
+ {
+  "codigo": "cs",
+  "nome": "Čeština",
+  "rtl": false,
+  "windows": [
+   "cs"
+  ],
+  "webview": "Chybí bezplatná součást Microsoftu: WebView2, která kreslí okno launcheru. Otevřít oficiální stránku ke stažení? Po instalaci otevřete vblank.lab znovu."
+ },
+ {
+  "codigo": "sk",
+  "nome": "Slovenčina",
+  "rtl": false,
+  "windows": [
+   "sk"
+  ],
+  "webview": "Chýba bezplatná súčasť Microsoftu: WebView2, ktorá kreslí okno launchera. Otvoriť oficiálnu stránku na stiahnutie? Po inštalácii otvorte vblank.lab znova."
+ },
+ {
+  "codigo": "hu",
+  "nome": "Magyar",
+  "rtl": false,
+  "windows": [
+   "hu"
+  ],
+  "webview": "Hiányzik egy ingyenes Microsoft összetevő: a WebView2, amely a launcher ablakát rajzolja. Megnyissuk a hivatalos letöltési oldalt? A telepítés után nyissa meg újra a vblank.lab-ot."
+ },
+ {
+  "codigo": "ro",
+  "nome": "Română",
+  "rtl": false,
+  "windows": [
+   "ro"
+  ],
+  "webview": "Lipsește o componentă Microsoft gratuită: WebView2, care desenează fereastra launcherului. Deschid pagina oficială de descărcare? După instalare, deschideți din nou vblank.lab."
+ },
+ {
+  "codigo": "bg",
+  "nome": "Български",
+  "rtl": false,
+  "windows": [
+   "bg"
+  ],
+  "webview": "Липсва безплатен компонент на Microsoft: WebView2, който рисува прозореца на launcher. Да отворим ли официалната страница за изтегляне? След инсталирането отворете vblank.lab отново."
+ },
+ {
+  "codigo": "el",
+  "nome": "Ελληνικά",
+  "rtl": false,
+  "windows": [
+   "el"
+  ],
+  "webview": "Λείπει ένα δωρεάν στοιχείο της Microsoft: το WebView2, που ζωγραφίζει το παράθυρο του launcher. Να ανοίξουμε την επίσημη σελίδα λήψης; Μετά την εγκατάσταση, ανοίξτε ξανά το vblank.lab."
+ },
+ {
+  "codigo": "sr",
+  "nome": "Srpski",
+  "rtl": false,
+  "windows": [
+   "sr"
+  ],
+  "webview": "Nedostaje besplatna Microsoft komponenta: WebView2, koja crta prozor launcher-a. Da otvorimo zvaničnu stranicu za preuzimanje? Posle instalacije ponovo otvorite vblank.lab."
+ },
+ {
+  "codigo": "hr",
+  "nome": "Hrvatski",
+  "rtl": false,
+  "windows": [
+   "hr",
+   "bs"
+  ],
+  "webview": "Nedostaje besplatna Microsoftova komponenta: WebView2, koja crta prozor launchera. Otvoriti službenu stranicu za preuzimanje? Nakon instalacije ponovno otvorite vblank.lab."
+ },
+ {
+  "codigo": "sl",
+  "nome": "Slovenščina",
+  "rtl": false,
+  "windows": [
+   "sl"
+  ],
+  "webview": "Manjka brezplačna Microsoftova komponenta: WebView2, ki riše okno launcherja. Odprem uradno stran za prenos? Po namestitvi znova odprite vblank.lab."
+ },
+ {
+  "codigo": "tr",
+  "nome": "Türkçe",
+  "rtl": false,
+  "windows": [
+   "tr"
+  ],
+  "webview": "Launcher penceresini çizen ücretsiz Microsoft bileşeni WebView2 eksik. Resmi indirme sayfası açılsın mı? Kurduktan sonra vblank.lab uygulamasını yeniden aç."
+ },
+ {
+  "codigo": "nl",
+  "nome": "Nederlands",
+  "rtl": false,
+  "windows": [
+   "nl"
+  ],
+  "webview": "Er ontbreekt een gratis Microsoft-onderdeel: WebView2, dat het launchervenster tekent. De officiële downloadpagina openen? Open vblank.lab na de installatie opnieuw."
+ },
+ {
+  "codigo": "sv",
+  "nome": "Svenska",
+  "rtl": false,
+  "windows": [
+   "sv"
+  ],
+  "webview": "En gratis komponent från Microsoft saknas: WebView2, som ritar launcherns fönster. Öppna den officiella nedladdningssidan? När den är installerad, öppna vblank.lab igen."
+ },
+ {
+  "codigo": "da",
+  "nome": "Dansk",
+  "rtl": false,
+  "windows": [
+   "da"
+  ],
+  "webview": "En gratis Microsoft-komponent mangler: WebView2, som tegner launcherens vindue. Vil du åbne den officielle downloadside? Når den er installeret, så åbn vblank.lab igen."
+ },
+ {
+  "codigo": "no",
+  "nome": "Norsk",
+  "rtl": false,
+  "windows": [
+   "no",
+   "nb",
+   "nn"
+  ],
+  "webview": "En gratis Microsoft-komponent mangler: WebView2, som tegner launcher-vinduet. Vil du åpne den offisielle nedlastingssiden? Når den er installert, åpne vblank.lab på nytt."
+ },
+ {
+  "codigo": "fi",
+  "nome": "Suomi",
+  "rtl": false,
+  "windows": [
+   "fi"
+  ],
+  "webview": "Ilmainen Microsoftin osa puuttuu: WebView2, joka piirtää launcherin ikkunan. Avataanko virallinen lataussivu? Kun olet asentanut sen, avaa vblank.lab uudelleen."
+ },
+ {
+  "codigo": "et",
+  "nome": "Eesti",
+  "rtl": false,
+  "windows": [
+   "et"
+  ],
+  "webview": "Puudub tasuta Microsofti komponent: WebView2, mis joonistab launcheri akna. Kas avan ametliku allalaadimislehe? Pärast paigaldamist ava vblank.lab uuesti."
+ },
+ {
+  "codigo": "lv",
+  "nome": "Latviešu",
+  "rtl": false,
+  "windows": [
+   "lv"
+  ],
+  "webview": "Trūkst bezmaksas Microsoft komponentes: WebView2, kas zīmē launcher logu. Vai atvērt oficiālo lejupielādes lapu? Pēc instalēšanas atveriet vblank.lab vēlreiz."
+ },
+ {
+  "codigo": "lt",
+  "nome": "Lietuvių",
+  "rtl": false,
+  "windows": [
+   "lt"
+  ],
+  "webview": "Trūksta nemokamo Microsoft komponento: WebView2, kuris piešia launcher langą. Atidaryti oficialų atsisiuntimo puslapį? Įdiegę vėl atidarykite vblank.lab."
+ },
+ {
+  "codigo": "ca",
+  "nome": "Català",
+  "rtl": false,
+  "windows": [
+   "ca"
+  ],
+  "webview": "Falta un component gratuït de Microsoft: WebView2, que dibuixa la finestra del launcher. Vols obrir la pàgina oficial de descàrrega? Després d'instal·lar-lo, torna a obrir el vblank.lab."
+ },
+ {
+  "codigo": "id",
+  "nome": "Bahasa Indonesia",
+  "rtl": false,
+  "windows": [
+   "id",
+   "in"
+  ],
+  "webview": "Komponen gratis dari Microsoft belum ada: WebView2, yang menggambar jendela launcher. Buka halaman unduhan resminya? Setelah terpasang, buka vblank.lab lagi."
+ },
+ {
+  "codigo": "ms",
+  "nome": "Bahasa Melayu",
+  "rtl": false,
+  "windows": [
+   "ms"
+  ],
+  "webview": "Komponen Microsoft percuma tiada: WebView2, yang melukis tetingkap launcher. Buka laman muat turun rasmi? Selepas memasangnya, buka vblank.lab semula."
+ },
+ {
+  "codigo": "fil",
+  "nome": "Filipino",
+  "rtl": false,
+  "windows": [
+   "fil",
+   "tl"
+  ],
+  "webview": "May kulang na libreng bahagi ng Microsoft: ang WebView2, na gumuguhit ng window ng launcher. Buksan ang opisyal na pahina ng download? Pagkatapos itong i-install, buksan ulit ang vblank.lab."
+ },
+ {
+  "codigo": "vi",
+  "nome": "Tiếng Việt",
+  "rtl": false,
+  "windows": [
+   "vi"
+  ],
+  "webview": "Thiếu một thành phần miễn phí của Microsoft: WebView2, dùng để vẽ cửa sổ launcher. Mở trang tải chính thức nhé? Sau khi cài, hãy mở lại vblank.lab."
+ },
+ {
+  "codigo": "th",
+  "nome": "ไทย",
+  "rtl": false,
+  "windows": [
+   "th"
+  ],
+  "webview": "ขาดส่วนประกอบฟรีของ Microsoft: WebView2 ซึ่งใช้วาดหน้าต่าง launcher เปิดหน้าดาวน์โหลดทางการไหม หลังติดตั้งแล้ว ให้เปิด vblank.lab อีกครั้ง"
+ },
+ {
+  "codigo": "zh-CN",
+  "nome": "简体中文",
+  "rtl": false,
+  "windows": [
+   "zh-cn",
+   "zh-sg",
+   "zh-hans",
+   "zh"
+  ],
+  "webview": "缺少 Microsoft 的免费组件 WebView2，启动器窗口需要它。要打开官方下载页面吗？安装后请重新打开 vblank.lab。"
+ },
+ {
+  "codigo": "zh-TW",
+  "nome": "繁體中文",
+  "rtl": false,
+  "windows": [
+   "zh-tw",
+   "zh-hk",
+   "zh-mo",
+   "zh-hant"
+  ],
+  "webview": "缺少一個免費的 Microsoft 元件：WebView2，它負責畫出 launcher 視窗。要開啟官方下載頁面嗎？安裝後，請重新開啟 vblank.lab。"
+ },
+ {
+  "codigo": "ja",
+  "nome": "日本語",
+  "rtl": false,
+  "windows": [
+   "ja"
+  ],
+  "webview": "ランチャーの画面を表示する Microsoft の無料コンポーネント WebView2 がありません。公式のダウンロードページを開きますか？ インストール後、vblank.lab をもう一度開いてください。"
+ },
+ {
+  "codigo": "ko",
+  "nome": "한국어",
+  "rtl": false,
+  "windows": [
+   "ko"
+  ],
+  "webview": "런처 창을 그리는 Microsoft 무료 구성 요소 WebView2가 없습니다. 공식 다운로드 페이지를 열까요? 설치한 뒤 vblank.lab을 다시 여세요."
+ },
+ {
+  "codigo": "hi",
+  "nome": "हिन्दी",
+  "rtl": false,
+  "windows": [
+   "hi"
+  ],
+  "webview": "Microsoft का एक मुफ़्त हिस्सा कम है: WebView2, जो launcher की विंडो बनाता है। आधिकारिक डाउनलोड पेज खोलें? इंस्टॉल करने के बाद vblank.lab फिर से खोलें।"
+ },
+ {
+  "codigo": "bn",
+  "nome": "বাংলা",
+  "rtl": false,
+  "windows": [
+   "bn"
+  ],
+  "webview": "Microsoft-এর একটি বিনামূল্যের অংশ নেই: WebView2, যা launcher-এর উইন্ডো আঁকে। অফিশিয়াল ডাউনলোড পেজ খুলব? ইনস্টলের পরে vblank.lab আবার খুলুন।"
+ },
+ {
+  "codigo": "ar",
+  "nome": "العربية",
+  "rtl": true,
+  "windows": [
+   "ar"
+  ],
+  "webview": "ينقص مكوّن مجاني من Microsoft: WebView2، وهو الذي يرسم نافذة launcher. هل تفتح صفحة التنزيل الرسمية؟ بعد تثبيته، افتح vblank.lab مرة أخرى."
+ },
+ {
+  "codigo": "he",
+  "nome": "עברית",
+  "rtl": true,
+  "windows": [
+   "he",
+   "iw"
+  ],
+  "webview": "חסר רכיב חינמי של Microsoft: WebView2, שמצייר את חלון ה-launcher. לפתוח את דף ההורדה הרשמי? אחרי ההתקנה, פתחו שוב את vblank.lab."
+ },
+ {
+  "codigo": "fa",
+  "nome": "فارسی",
+  "rtl": true,
+  "windows": [
+   "fa"
+  ],
+  "webview": "یک مولفه رایگان مایکروسافت کم است: WebView2، که پنجره launcher را می‌کشد. صفحه دانلود رسمی باز شود؟ بعد از نصب، vblank.lab را دوباره باز کنید."
+ }
+]

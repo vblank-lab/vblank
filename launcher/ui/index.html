@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vblank.lab</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="apresentacao.css">
+</head>
+<body data-entrada="mouse" data-tela="abrindo">
+
+<canvas class="cena" id="cena" aria-hidden="true"></canvas>
+
+<!-- abertura: a onda do logo se desenha; embaixo, procurando → baixando → atualizando -->
+<div class="abertura" id="splash" role="status" aria-live="polite">
+  <svg viewBox="0 0 220 60" aria-hidden="true">
+    <path class="abertura-onda" d="M4 50H34V10H84V50H104" />
+    <rect class="abertura-bloco" x="114" y="44" width="40" height="12" />
+    <path class="abertura-onda fim" d="M164 50H216" />
+  </svg>
+  <p class="abertura-txt" id="splashTxt"></p>
+  <div class="abertura-barra" id="splashBarra" aria-hidden="true"><span></span></div>
+</div>
+
+<div class="janela" id="janela">
+  <!-- barra de título nossa (a do Windows fica escondida) -->
+  <header class="barra" data-tauri-drag-region>
+    <svg class="onda-logo" viewBox="0 0 64 20" aria-hidden="true">
+      <path d="M1 17H9V3H23V17H29" fill="none" stroke="currentColor" stroke-width="2.6"/>
+      <rect x="32" y="15" width="10" height="4" fill="var(--laranja)"/>
+      <path d="M45 17H63" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    </svg>
+    <button class="f btn-idioma" id="idiomaBtn" aria-haspopup="dialog"><span id="idiomaNome"></span></button>
+    <div class="controles-janela">
+      <button class="btn-janela" id="minimizar" tabindex="-1" data-t-aria="janela.minimizar"><svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button class="btn-janela" id="maximizar" tabindex="-1" data-t-aria="janela.maximizar"><svg viewBox="0 0 12 12"><path d="M2.5 2.5h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button class="btn-janela fechar" id="fechar" tabindex="-1" data-t-aria="janela.fechar"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    </div>
+  </header>
+
+  <div class="recados">
+    <div class="recado" id="avisoTopo"><span id="avisoTxt"></span><button class="f btn-recado" id="avisoBtn"></button></div>
+    <div class="recado" id="estadoLinha" role="status" aria-live="polite"><span id="estadoMsg"></span><button class="f btn-recado" id="estadoBtn" data-t="detalhes" hidden></button></div>
+  </div>
+
+  <!-- uma tela por vez: em cima do horizonte, o que está acontecendo; embaixo, o que fazer -->
+  <main>
+    <section class="tela" data-id="pronto">
+      <div class="alto"><h1 class="nome">vblank.lab</h1><p class="texto" id="prontoTxt"></p></div>
+      <div class="baixo">
+        <button class="f principal" id="jogar" data-t="jogar"></button>
+        <div class="f qualidade" id="qualidade" role="radiogroup" tabindex="0" data-t-aria="qual.titulo"></div>
+        <p class="qual-desc" id="qualDesc" aria-live="polite"></p>
+        <p class="qual-desc" id="prontoPlaca"></p>
+        <p class="qual-desc dica-menu" id="dicaMenu" hidden></p>
+      </div>
+    </section>
+
+    <section class="tela" data-id="passo">
+      <div class="alto"><h1 class="titulo" id="passoTit"></h1><p class="texto" id="passoTxt"></p></div>
+      <div class="baixo"><div class="acoes" id="passoAcoes"></div></div>
+    </section>
+
+    <section class="tela" data-id="andamento">
+      <div class="alto">
+        <p class="numero" id="andNum" aria-hidden="true"></p>
+        <h1 class="titulo" id="andTit"></h1>
+      </div>
+      <div class="baixo">
+        <div class="reserva" id="andBarra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="andTit"><span></span></div>
+        <p class="medidas"><span id="andA"></span><span id="andB"></span><span id="andC"></span></p>
+        <p class="texto" id="andTxt"></p>
+        <p class="texto aviso-conta" id="contaPrep" role="status" hidden></p>
+      </div>
+    </section>
+
+    <section class="tela" data-id="jogando">
+      <div class="alto"><h1 class="titulo" data-t="jogar.aberto"></h1><p class="texto" data-t="jogando.txt"></p><p class="texto" id="jogMundo"></p><p class="texto" id="jogPlaca"></p></div>
+      <div class="baixo"><p class="medidas"><span id="jogPerfil"></span><span id="jogBuild"></span></p></div>
+    </section>
+  </main>
+
+  <footer class="pe">
+    <button class="f estado" id="estado" aria-haspopup="dialog"><i class="estado-ponto" aria-hidden="true"></i><span id="estadoTxt"></span></button>
+    <span class="versao" id="versao"></span>
+    <button class="f novo" id="novidadesBtn" hidden></button>
+    <button class="f menu-btn" id="menuBtn" data-t="apr.menu_btn" hidden></button>
+    <div class="dicas" id="dicas" aria-hidden="true">
+      <span class="dica so-pronto"><i class="tecla" data-g="lados"></i><span data-t="qual.titulo"></span></span>
+      <span class="dica"><i class="tecla" data-g="ok"></i><span data-t="dica.confirmar"></span></span>
+      <span class="dica so-painel"><i class="tecla" data-g="voltar"></i><span data-t="dica.voltar"></span></span>
+    </div>
+  </footer>
+</div>
+
+<!-- detalhes: tudo o que foi conferido, ajuda e opções, fora do caminho de quem só quer jogar -->
+<div class="veu" id="veu"></div>
+<aside class="detalhes" id="detalhes" role="dialog" aria-modal="true" aria-labelledby="tDetalhes" inert>
+  <header class="det-topo">
+    <h2 class="det-tit" id="tDetalhes" data-t="detalhes"></h2>
+    <button class="f btn-x" id="fecharDetalhes" data-t-aria="detalhes.fechar"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"/></svg></button>
+  </header>
+  <div class="det-corpo" id="detCorpo">
+    <section id="novidades" hidden><h3 class="det-sub" id="novidadesTit"></h3><p class="det-txt linhas" id="novidadesTxt"></p></section>
+    <section><h3 class="det-sub" data-t="detalhes.conferido"></h3><ul class="lista" id="lista"></ul></section>
+    <section>
+      <h3 class="det-sub" data-t="detalhes.opcoes"></h3>
+      <p class="det-txt" id="infoPastas"></p>
+      <div class="linha-btns">
+        <button class="f btn" data-abrir="raiz" data-t="avancado.abrir_pasta"></button>
+        <button class="f btn" data-abrir="logs" data-t="avancado.abrir_logs"></button>
+        <button class="f btn" id="mudarRaiz" data-t="acao.mudar"></button>
+        <button class="f btn" id="somBtn" role="switch" aria-checked="false"></button>
+      </div>
+      <p class="det-txt" id="infoGpu"></p>
+      <p class="det-txt" data-t="avancado.fsr"></p>
+    </section>
+    <section><h3 class="det-sub" data-t="faq.titulo"></h3><div class="faq" id="faq"></div></section>
+    <section><h3 class="det-sub" id="tRegistro" data-t="detalhes.registro"></h3><pre class="log f" id="log" tabindex="0"></pre></section>
+    <p class="det-txt"><span data-t="rodape.credito"></span><br><button class="f link" id="fluxer" data-t="rodape.comunidade"></button></p>
+  </div>
+</aside>
+
+<div class="idiomas" id="painelIdioma" role="dialog" aria-modal="true" aria-labelledby="tIdioma" inert>
+  <div class="idiomas-caixa"><h2 class="det-tit" id="tIdioma" data-t="idioma"></h2><div class="grade-idiomas" id="gradeIdiomas"></div></div>
+</div>
+
+<script src="demo.js"></script>
+<script src="dispositivos.js"></script>
+<script src="apresentacao.js"></script>
+<script src="cena.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

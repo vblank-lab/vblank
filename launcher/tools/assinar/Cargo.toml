@@ -1,0 +1,10 @@
+[package]
+name = "vblank-assinar"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Gera o par de chaves e assina builds/manifestos do vblank.lab (só no PC principal)."
+
+[dependencies]
+minisign = "0.7"
+getrandom = "0.2"

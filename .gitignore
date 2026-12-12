@@ -1,0 +1,9 @@
+target/
+launcher/app/gen/
+*.key
+*.minisig.tmp
+/dist/
+*.log
+# nunca: chaves privadas, dumps, builds baixadas
+_cofre/
+*.rpf

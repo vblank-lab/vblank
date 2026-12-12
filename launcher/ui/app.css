@@ -1,0 +1,237 @@
+/* vblank.lab — tela de início de console. O fundo (cena.js) é o único enfeite; o resto fica quieto.
+   Tudo em rem, e o rem acompanha a janela: a mesma composição de 800x560 até 4K.
+   O horizonte fica a 42% da altura: em cima dele, o que está acontecendo; embaixo, o que fazer. */
+
+@font-face { font-family: "Archivo"; src: url("fontes/Archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: block; }
+@font-face { font-family: "JBM"; src: url("fontes/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+
+:root {
+  --noite: #170D24;
+  --gaveta-fundo: #1E1130;
+  --ameixa: #3A2453;
+  --creme: #F7EEE3;
+  --lavanda: #CDBBD6;        /* texto secundário: mais de 7:1 sobre a noite */
+  --laranja: #FF4F1F;
+  --ouro: #FFB870;
+  --ok: #8BE0A8;
+  --aviso: #FFCB66;
+  --erro: #FF9AA6;
+  --fio: rgba(247, 238, 227, .14);
+  --sans: "Archivo", "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Yu Gothic UI", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "JBM", Consolas, "Microsoft YaHei UI", "Yu Gothic UI", "Malgun Gothic", monospace;
+  --saida: cubic-bezier(0.23, 1, 0.32, 1);
+  --deslize: cubic-bezier(0.32, 0.72, 0, 1);
+  --margem: 4.5rem;
+  --sx: 1;                   /* -1 nos idiomas da direita para a esquerda: o que desliza vem do outro lado */
+  --horizonte: 58vh;         /* medido do alto; é o H de cena.js */
+}
+/* fontes do próprio Windows para as escritas que o Archivo não tem: nada a instalar, nada a embutir */
+:root:lang(ja) { --sans: "Archivo", "Yu Gothic UI", "Segoe UI", "Meiryo UI", sans-serif; }
+:root:lang(ko) { --sans: "Archivo", "Malgun Gothic", "Segoe UI", sans-serif; }
+:root:lang(zh-CN) { --sans: "Archivo", "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+:root:lang(zh-TW) { --sans: "Archivo", "Segoe UI", "Microsoft JhengHei UI", sans-serif; }
+:root:lang(th) { --sans: "Archivo", "Segoe UI", "Leelawadee UI", sans-serif; }
+:root:lang(hi), :root:lang(bn) { --sans: "Archivo", "Segoe UI", "Nirmala UI", sans-serif; }
+:root:lang(ar), :root:lang(fa), :root:lang(he) { --sans: "Archivo", "Segoe UI", sans-serif; }
+html { font-size: clamp(12px, min(1.25vw, 2.2222vh), 54px); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--noite); }
+body { color: var(--creme); font: 400 1rem/1.45 var(--sans); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+[hidden] { display: none !important; }
+
+.cena { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.sem-cena .cena { background: linear-gradient(#1C0F2E, #6B2975 30%, #DB4077 46%, #FF7A3C 57.6%, #3A1B4D 58%, #170D24 88%); }
+
+/* ---------- foco: sempre visível, sem esperar animação ---------- */
+:focus { outline: none; }
+.f { position: relative; }
+.f::after { content: ""; position: absolute; inset: -.35rem; border-radius: calc(var(--raio, .75rem) + .35rem); border: .17rem solid var(--creme); opacity: 0; pointer-events: none; transition: opacity 90ms linear; }
+.f:focus::after { opacity: 1; }
+.f.apertado { transform: scale(.97); }
+
+/* ---------- abertura ---------- */
+.abertura { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 1.4rem; background: var(--noite); transition: opacity 420ms var(--saida); }
+.abertura.some { opacity: 0; pointer-events: none; }
+.abertura svg { width: 15rem; height: 4.1rem; overflow: visible; }
+.abertura-onda { fill: none; stroke: var(--creme); stroke-width: 4; stroke-dasharray: 260; stroke-dashoffset: 260; animation: desenha 480ms var(--saida) 40ms forwards; }
+.abertura-onda.fim { stroke-dasharray: 60; stroke-dashoffset: 60; animation-delay: 480ms; animation-duration: 160ms; }
+.abertura-bloco { fill: var(--laranja); opacity: 0; animation: acende 180ms var(--saida) 380ms forwards; }
+.abertura-txt { min-height: 1.5rem; max-width: 36rem; text-align: center; font-weight: 500; color: var(--lavanda); opacity: 0; transition: opacity 200ms var(--saida); }
+.abertura-barra { justify-self: center; width: 18rem; height: .25rem; background: var(--ameixa); overflow: hidden; opacity: 0; transition: opacity 200ms var(--saida); }
+.abertura-txt.on, .abertura-barra.on { opacity: 1; }
+.abertura-barra span { display: block; height: 100%; background: var(--laranja); transform-origin: 0 50%; transform: scaleX(0); transition: transform 200ms linear; }
+.abertura-barra.indef span { width: 30%; transform: none; animation: vai 1.1s linear infinite; }
+@keyframes vai { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+@keyframes desenha { to { stroke-dashoffset: 0; } }
+@keyframes acende { to { opacity: 1; } }
+
+/* ---------- janela ---------- */
+.janela { position: fixed; inset: 0; }
+.barra { position: absolute; inset: 0 0 auto 0; z-index: 3; height: 3rem; min-height: 36px; display: flex; align-items: center; padding-inline-start: var(--margem); }
+.onda-logo { width: 3rem; height: .95rem; margin-inline-end: auto; pointer-events: none; }
+.btn-idioma { --raio: .5rem; padding: .35rem .7rem; margin-inline-end: .6rem; border-radius: .5rem; font-size: .95rem; font-weight: 500; }
+.btn-idioma::after, .estado::after, .novo::after, .btn-recado::after { inset: -.1rem; border-width: .14rem; }
+.controles-janela { display: flex; height: 100%; }
+.btn-janela { width: 2.9rem; min-width: 38px; height: 100%; display: grid; place-items: center; transition: background-color 120ms; }
+.btn-janela svg { width: .8rem; height: .8rem; min-width: 10px; min-height: 10px; }
+@media (hover: hover) {
+  .btn-janela:hover { background: rgba(247, 238, 227, .14); }
+  .btn-janela.fechar:hover { background: #C42B1C; }
+}
+
+.recados { position: absolute; z-index: 4; top: 3.6rem; inset-inline: var(--margem); display: grid; justify-items: start; gap: .6rem; pointer-events: none; }
+.recado { display: flex; align-items: center; gap: 1rem; max-width: 46rem; padding: .7rem 1.1rem; border-radius: .6rem; background: rgba(23, 13, 36, .92); font-weight: 500; pointer-events: auto; opacity: 0; transform: translateY(-.5rem); visibility: hidden; transition: opacity 180ms var(--saida), transform 180ms var(--saida), visibility 0s 180ms; }
+.recado.on { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+.recado:not(.on) { position: absolute; }
+.recado.erro { background: #4A1830; color: #FFE3E6; }
+/* o aviso da escolha de conta é a única coisa que a pessoa precisa fazer: maior e com a marca laranja */
+.recado.conta { font-size: 1.25rem; font-weight: 600; border-inline-start: .35rem solid var(--laranja, #FF4F1F); padding: .9rem 1.3rem; }
+.btn-recado { --raio: .45rem; flex: none; padding: .45rem .9rem; border-radius: .45rem; background: var(--creme); color: var(--noite); font-weight: 650; }
+
+/* ---------- telas ---------- */
+.tela { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 160ms var(--saida), visibility 0s 160ms; }
+.tela.on { opacity: 1; visibility: visible; transition: opacity 260ms var(--saida) 60ms, visibility 0s; }
+.alto, .baixo { position: absolute; inset-inline: var(--margem); display: grid; justify-items: start; transform: translateY(.6rem); transition: transform 200ms var(--saida); }
+.tela.on .alto, .tela.on .baixo { transform: none; transition-duration: 320ms; }
+.alto { text-shadow: 0 .05rem 1.4rem rgba(23, 13, 36, .6), 0 0 .3rem rgba(23, 13, 36, .28); } /* o sol e o céu claro passam por trás do texto */
+.alto { bottom: calc(100vh - var(--horizonte) + 11.5vh); gap: .9rem; }
+.baixo { top: calc(var(--horizonte) + 1.7rem); }
+
+.nome { margin-inline-start: -.06em; font-size: 6.1rem; font-weight: 780; font-stretch: 122%; line-height: .9; letter-spacing: -.035em; }
+.titulo { max-width: 17em; font-size: 3.5rem; font-weight: 740; font-stretch: 114%; line-height: 1.04; letter-spacing: -.022em; text-wrap: balance; }
+.texto { max-width: 34em; font-size: 1.25rem; line-height: 1.42; color: #EADCEB; text-wrap: pretty; overflow-wrap: anywhere; line-break: strict; }
+.numero { margin-inline-start: -.04em; font-size: 8.2rem; font-weight: 780; font-stretch: 118%; line-height: .86; letter-spacing: -.045em; }
+.numero:not(:empty) + .titulo { font-size: 2.2rem; letter-spacing: -.015em; }
+.numero:empty, .texto:empty, .medidas span:empty { display: none; }
+:lang(ja) .titulo, :lang(zh-CN) .titulo, :lang(zh-TW) .titulo, :lang(ko) .titulo { letter-spacing: 0; line-height: 1.16; }
+/* escritas ligadas ou com sinais em cima e embaixo não aguentam espaçamento negativo nem linha apertada */
+:lang(ar) :not(.nome):not(.numero), :lang(fa) :not(.nome):not(.numero), :lang(he) :not(.nome):not(.numero), :lang(hi) *, :lang(bn) *, :lang(th) * { letter-spacing: 0 !important; }
+:lang(ar) .titulo, :lang(fa) .titulo, :lang(he) .titulo, :lang(hi) .titulo, :lang(bn) .titulo, :lang(th) .titulo, :lang(vi) .titulo { line-height: 1.3; font-stretch: 100%; }
+:lang(ko) .titulo { word-break: keep-all; }
+
+/* a ação principal mora sempre no mesmo lugar, logo abaixo do horizonte */
+.principal { --raio: .9rem; min-width: 19rem; max-width: 100%; min-height: 4.6rem; padding: .7rem 2.4rem; border-radius: .9rem; background: var(--laranja); color: #220A04; font-size: 2rem; font-weight: 760; font-stretch: 112%; line-height: 1.1; letter-spacing: -.01em; text-align: center; transition: transform 140ms var(--saida), background-color 140ms; }
+.principal::after { inset: -.45rem; border-width: .22rem; border-radius: 1.35rem; }
+.principal:focus { background: #FF6231; }
+.principal:disabled { background: var(--ameixa); color: var(--lavanda); cursor: default; }
+.principal:active:not(:disabled), .secundaria:active, .btn:active, .btn-recado:active { transform: scale(.97); }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem 1.6rem; }
+.acoes .principal { min-width: 0; font-size: 1.6rem; }
+.secundaria { --raio: .7rem; padding: .9rem 1.3rem; border-radius: .7rem; font-size: 1.15rem; font-weight: 600; background: rgba(247, 238, 227, .10); transition: background-color 140ms, transform 140ms var(--saida); }
+.secundaria:focus { background: rgba(247, 238, 227, .18); }
+
+/* ---------- qualidade: uma linha, esquerda e direita ---------- */
+.qualidade { --raio: .6rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 2.1rem; margin-block-start: 1.15rem; margin-inline-start: -.8rem; padding: .35rem .8rem; max-width: calc(100% + .8rem); border-radius: .6rem; }
+.qualidade::after { inset: 0; border-width: .15rem; border-radius: .6rem; }
+.opcao { position: relative; padding: .25rem 0 .4rem; font-size: 1.3rem; font-weight: 650; line-height: 1.2; color: var(--lavanda); cursor: pointer; transition: color 140ms; }
+.opcao::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .2rem; background: var(--laranja); opacity: 0; transform: scaleX(.6); transition: transform 180ms var(--saida), opacity 120ms; }
+.opcao[aria-checked="true"] { color: var(--creme); }
+.opcao[aria-checked="true"]::before { opacity: 1; transform: none; }
+.opcao[aria-disabled="true"] { font-weight: 500; color: #AD99B9; cursor: default; }
+.opcao small { margin-inline-start: .5em; font-size: .92rem; font-weight: 400; }
+.qual-desc { margin-top: .25rem; font-size: 1.05rem; color: #EADCEB; }
+
+/* ---------- andamento ---------- */
+.medidas { display: flex; flex-wrap: wrap; gap: .3rem 2.2rem; font-size: 1.4rem; font-weight: 620; }
+#andTxt { white-space: pre-line; }
+#andTxt.longo { max-height: calc(8 * 1.42em); } /* o aviso de outra placa soma uma linha: aqui nada pode ficar cortado */
+#prontoTxt { white-space: pre-line; font-size: 1.1rem; }
+#prontoTxt::first-line { font-weight: 700; color: var(--creme); }
+.medidas + .texto { margin-top: .7rem; white-space: pre-line; font-size: 1.1rem; max-height: calc(5 * 1.42em); overflow: hidden; } /* novidades compridas: o texto inteiro está em Detalhes */
+.reserva { display: none; }
+.sem-cena .reserva { display: block; width: min(40rem, 100%); height: .4rem; margin-bottom: 1rem; background: var(--ameixa); }
+.reserva span { display: block; height: 100%; background: var(--laranja); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* ---------- pé: estado, versão e dicas ---------- */
+.pe { position: absolute; inset: auto 0 0 0; min-height: 3.4rem; padding: .5rem var(--margem) .7rem; display: flex; align-items: center; gap: .3rem 1.4rem; font-size: .98rem; color: var(--lavanda); }
+.estado { --raio: .45rem; display: flex; align-items: center; gap: .6rem; margin-inline-start: -.6rem; padding: .35rem .6rem; border-radius: .45rem; font-weight: 600; color: var(--creme); }
+.estado-ponto { flex: none; width: .6rem; height: .6rem; border-radius: 50%; background: var(--lavanda); transition: background-color 200ms; }
+.estado[data-e=""] .estado-ponto { display: none; }
+.estado[data-e="ok"] .estado-ponto { background: var(--ok); }
+.estado[data-e="aviso"] .estado-ponto { background: var(--aviso); }
+.estado[data-e="anda"] .estado-ponto { background: var(--laranja); }
+.novo { --raio: .45rem; padding: .35rem .6rem; border-radius: .45rem; font-weight: 600; color: var(--ouro); }
+.menu-btn { --raio: .45rem; padding: .35rem .6rem; border-radius: .45rem; font-weight: 600; color: var(--creme); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: rgba(247, 238, 227, .4); }
+.menu-btn::after { inset: -.1rem; border-width: .14rem; }
+.dica-menu { color: var(--lavanda); }
+.dicas { margin-inline-start: auto; display: flex; gap: 1.5rem; }
+.dica { display: flex; align-items: center; gap: .55rem; white-space: nowrap; }
+.tecla { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 .5rem; border-radius: .4rem; background: rgba(247, 238, 227, .14); font: 650 .9rem/1 var(--sans); color: var(--creme); }
+.tecla.redonda { width: 1.75rem; padding: 0; border-radius: 50%; }
+body:not([data-tela="pronto"]) .so-pronto, .so-painel,
+body[data-tela="andamento"] .dicas, body[data-tela="jogando"] .dicas, body[data-tela="abrindo"] .pe { display: none; }
+
+/* ---------- detalhes ---------- */
+.veu { position: fixed; inset: 0; z-index: 20; background: rgba(14, 7, 23, .62); opacity: 0; visibility: hidden; transition: opacity 180ms var(--saida), visibility 0s 180ms; }
+.painel-aberto .veu { opacity: 1; visibility: visible; transition: opacity 260ms var(--saida), visibility 0s; }
+.detalhes { position: fixed; z-index: 30; inset-block: 0; inset-inline-end: 0; width: min(47rem, 94vw); display: flex; flex-direction: column; background: var(--gaveta-fundo); transform: translateX(calc(var(--sx) * 100%)); visibility: hidden; transition: transform 220ms var(--deslize), visibility 0s 220ms; }
+.detalhes.on { transform: none; visibility: visible; transition: transform 340ms var(--deslize), visibility 0s; }
+.det-topo { display: flex; align-items: center; justify-content: space-between; padding: 1.8rem 2.4rem 1rem; }
+.det-tit { font-size: 2.1rem; font-weight: 720; font-stretch: 114%; line-height: 1.15; letter-spacing: -.015em; }
+.btn-x { --raio: .5rem; width: 2.5rem; height: 2.5rem; border-radius: .5rem; display: grid; place-items: center; }
+.btn-x::after { inset: -.1rem; }
+.btn-x svg { width: 1.05rem; height: 1.05rem; }
+.det-corpo { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: .4rem 2.4rem 4.5rem; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2.2rem; scroll-padding: 2rem; }
+.det-corpo::-webkit-scrollbar, .log::-webkit-scrollbar { width: .75rem; }
+.det-corpo::-webkit-scrollbar-thumb, .log::-webkit-scrollbar-thumb { background: var(--ameixa); border: .2rem solid var(--gaveta-fundo); border-radius: .5rem; }
+.det-sub { margin-bottom: .7rem; font-size: 1.2rem; font-weight: 680; }
+.det-txt { max-width: 62ch; color: var(--lavanda); overflow-wrap: anywhere; }
+.det-txt + .det-txt { margin-top: .6rem; }
+.linhas { white-space: pre-line; }
+.lista { list-style: none; }
+.linha { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; align-items: center; gap: .1rem .9rem; padding: .75rem 0; border-top: 1px solid var(--fio); }
+.linha svg { width: 1.25rem; height: 1.25rem; color: var(--lavanda); }
+.linha.ok svg { color: var(--ok); }
+.linha.aviso svg { color: var(--aviso); }
+.linha.erro svg { color: var(--erro); }
+.linha b { font-weight: 650; }
+.linha p { color: var(--lavanda); font-size: .98rem; line-height: 1.38; overflow-wrap: anywhere; }
+.linha .btns { display: flex; flex-direction: column; gap: .7rem; max-width: 14rem; }
+.btn { --raio: .5rem; padding: .55rem 1rem; border-radius: .5rem; background: var(--ameixa); font-size: .98rem; font-weight: 600; line-height: 1.25; text-align: center; transition: transform 140ms var(--saida), background-color 120ms; }
+.btn:focus { background: #4B3069; }
+.btn::after { inset: -.28rem; border-width: .14rem; }
+.linha-btns { display: flex; flex-wrap: wrap; gap: .9rem; margin: .9rem 0 1.1rem; }
+.faq details { border-top: 1px solid var(--fio); }
+.faq summary { --raio: .4rem; padding-block: .7rem; padding-inline: .1rem 1.8rem; font-weight: 600; list-style: none; cursor: pointer; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { inset: .05rem -.5rem; border-width: .14rem; border-radius: .4rem; }
+.faq summary::before { content: ""; position: absolute; inset-inline-end: .3rem; top: 1.1rem; width: .5rem; height: .5rem; border: solid var(--lavanda); border-width: 0 .13rem .13rem 0; transform: rotate(45deg); transition: transform 160ms var(--saida); }
+.faq details[open] summary::before { transform: translateY(.25rem) rotate(225deg); }
+.faq p { padding-block: 0 .9rem; padding-inline: .1rem 1.8rem; color: var(--lavanda); }
+.log { --raio: .5rem; height: 11rem; overflow: auto; padding: .8rem 1rem; border-radius: .5rem; background: var(--noite); font: 400 .82rem/1.55 var(--mono); color: var(--lavanda); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.log:focus { box-shadow: inset 0 0 0 .14rem var(--creme); }
+.log::after { display: none; }
+.link { --raio: .3rem; display: inline-flex; align-items: center; min-height: 2.4rem; margin-top: .2rem; color: var(--creme); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.link::after { inset: -.2rem -.4rem; border-width: .14rem; }
+
+/* ---------- idiomas ---------- */
+.idiomas { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity 150ms var(--saida), visibility 0s 150ms; }
+.idiomas.on { opacity: 1; visibility: visible; transition: opacity 220ms var(--saida), visibility 0s; }
+.idiomas-caixa { width: min(62rem, 94vw); max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; scroll-padding: 1.5rem; padding: 2.2rem; border-radius: 1.2rem; background: var(--gaveta-fundo); transform: scale(.97); transition: transform 220ms var(--saida); }
+.idiomas.on .idiomas-caixa { transform: none; }
+.grade-idiomas { margin-top: 1.4rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+@media (max-width: 900px) { .grade-idiomas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.grade-idiomas .btn { padding: .8rem 1rem; font-size: 1.05rem; text-align: start; }
+.grade-idiomas .btn[aria-current="true"] { background: var(--creme); color: var(--noite); }
+
+/* janela quase quadrada: menos margem, para nenhum idioma apertar */
+@media (max-aspect-ratio: 3/2) { :root { --margem: 3rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+  .alto, .baixo, .idiomas-caixa, .recado { transform: none !important; }
+  .detalhes { transform: none; opacity: 0; transition: opacity 160ms linear, visibility 0s 160ms; }
+  .detalhes.on { opacity: 1; transition: opacity 160ms linear, visibility 0s; }
+  .abertura-barra.indef span { width: 100%; opacity: .5; }
+}
+
+/* idiomas que se leem da direita para a esquerda (árabe, hebraico, persa): a tela inteira se espelha pelas propriedades lógicas acima */
+html[dir="rtl"] { --sx: -1; }
+html[dir="rtl"] .abertura-barra span { transform-origin: 100% 50%; }
+html[dir="rtl"] .faq summary::before, html[dir="rtl"] .opcao::before { transform-origin: 100% 50%; }
+html[dir="rtl"] .tecla.seta-lado { direction: ltr; }
+
+/* aviso da escolha de conta dentro da tela do preparo dos efeitos */
+.aviso-conta { margin-top: .7rem; font-weight: 600; font-size: 1.15rem; padding-inline-start: .8rem; border-inline-start: .3rem solid var(--laranja, #FF4F1F); max-width: 46rem; }
+.aviso-conta[hidden] { display: none; }

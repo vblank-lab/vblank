@@ -1,0 +1,29 @@
+{
+  "esquema": 1,
+  "nota": "O que o port (larp) precisa na pasta do jogo (dump de Xbox Series, GDK). O larp recebe o caminho do exe em 'larp.exe run <pasta>\\game_scarlett_master.exe' e monta essa pasta como G:. Tamanhos mínimos com folga (cerca de metade do medido) só para pegar cópia pela metade.",
+  "exe": "game_scarlett_master.exe",
+  "exe_blake3_conhecido": "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93",
+  "arquivos": [
+    { "nome": "game_scarlett_master.exe", "min_mb": 60 },
+    { "nome": "MicrosoftGame.Config", "min_mb": 0 },
+    { "nome": "anim.rpf", "min_mb": 2000 },
+    { "nome": "audio.rpf", "min_mb": 14000 },
+    { "nome": "common.rpf", "min_mb": 3 },
+    { "nome": "data.rpf", "min_mb": 230 },
+    { "nome": "levels.rpf", "min_mb": 36000 },
+    { "nome": "movies.rpf", "min_mb": 4200 },
+    { "nome": "navmeshes.rpf", "min_mb": 3200 },
+    { "nome": "packs.rpf", "min_mb": 2300 },
+    { "nome": "script.rpf", "min_mb": 2 },
+    { "nome": "shaders.rpf", "min_mb": 190 },
+    { "nome": "textures.rpf", "min_mb": 90 },
+    { "nome": "Bink2Scarlett.dll", "min_mb": 0 },
+    { "nome": "XboxBvhBuilder.dll", "min_mb": 0 },
+    { "nome": "amd_fidelityfx_loader_xbox.dll", "min_mb": 0 },
+    { "nome": "amd_fidelityfx_upscaler_xbox.dll", "min_mb": 0 }
+  ],
+  "pastas": [
+    { "nome": "data", "min_arquivos": 30, "min_mb": 27000 },
+    { "nome": "pack", "min_arquivos": 15, "min_mb": 14000 }
+  ]
+}

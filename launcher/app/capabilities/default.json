@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Só o essencial: comandos do próprio launcher e eventos. Sem acesso a arquivos, shell ou rede pelo JavaScript; da janela, só arrastar, minimizar, maximizar e fechar (a barra de título é nossa).",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:default",
+    "core:app:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-close",
+    "core:window:allow-toggle-maximize"
+  ]
+}
