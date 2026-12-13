@@ -61,6 +61,17 @@ pub fn gravavel(raiz: &Path) -> bool {
     })
 }
 
+/// Quem apaga "cache" ou "logs" à mão para limpar não está começando do zero: se a pasta já era nossa (duas ou mais
+/// das subpastas estão lá), as que faltam voltam sozinhas. Pasta nova continua passando pela pergunta.
+pub fn refazer(raiz: &Path) {
+    let faltam: Vec<_> = SUBPASTAS.iter().filter(|s| !raiz.join(s).is_dir()).collect();
+    if !faltam.is_empty() && SUBPASTAS.len() - faltam.len() >= 2 {
+        for s in faltam {
+            let _ = std::fs::create_dir(raiz.join(s));
+        }
+    }
+}
+
 pub fn criada(raiz: &Path) -> bool {
     SUBPASTAS.iter().all(|s| raiz.join(s).is_dir())
 }
@@ -128,6 +139,18 @@ mod testes {
         criar(&t).unwrap();
         assert!(criada(&t));
         assert!(espaco_livre(&t).unwrap_or(1) > 0);
+        // apagou "cache" e "logs" à mão: voltam sozinhas
+        std::fs::remove_dir(t.join("cache")).unwrap();
+        std::fs::remove_dir(t.join("logs")).unwrap();
+        assert!(!criada(&t));
+        refazer(&t);
+        assert!(criada(&t));
+        // só uma sobrou: não é mais a nossa pasta, pergunta de novo
+        for s in &SUBPASTAS[1..] {
+            std::fs::remove_dir(t.join(s)).unwrap();
+        }
+        refazer(&t);
+        assert!(!criada(&t) && !t.join("builds").exists());
         std::fs::remove_dir_all(&t).unwrap();
     }
 }

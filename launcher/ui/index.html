@@ -6,20 +6,30 @@
 <title>vblank.lab</title>
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="apresentacao.css">
+<link rel="stylesheet" href="mascote.css">
 </head>
-<body data-entrada="mouse" data-tela="abrindo">
+<body class="abrindo" data-entrada="mouse" data-tela="abrindo">
 
 <canvas class="cena" id="cena" aria-hidden="true"></canvas>
 
-<!-- abertura: a onda do logo se desenha; embaixo, procurando → baixando → atualizando -->
-<div class="abertura" id="splash" role="status" aria-live="polite">
-  <svg viewBox="0 0 220 60" aria-hidden="true">
-    <path class="abertura-onda" d="M4 50H34V10H84V50H104" />
-    <rect class="abertura-bloco" x="114" y="44" width="40" height="12" />
-    <path class="abertura-onda fim" d="M164 50H216" />
-  </svg>
-  <p class="abertura-txt" id="splashTxt"></p>
-  <div class="abertura-barra" id="splashBarra" aria-hidden="true"><span></span></div>
+<!-- abertura: o sinal do logo se desenha em três batidas e o nome viaja até a tela. Na atualização, o robô trabalha aqui. -->
+<div class="abertura" id="splash">
+  <div class="ab-noite" id="abNoite"></div>
+  <div class="ab-hz" id="abHz"><i></i></div>
+  <div class="ab-logo" id="abLogo">
+    <svg id="abOnda" viewBox="0 0 220 60" aria-hidden="true">
+      <path class="abertura-onda" d="M4 50H34V10H84V50H104" />
+      <g id="abBrilho"><rect class="ab-halo" x="106" y="36" width="56" height="28" rx="14" /></g>
+      <rect class="abertura-bloco" id="abBloco" x="114" y="44" width="40" height="12" />
+      <path class="abertura-onda fim" d="M164 50H216" />
+    </svg>
+    <p class="ab-nome" id="abNome" dir="ltr" aria-label="vblank.lab"></p>
+  </div>
+  <div class="ab-oficina" id="oficina"></div>
+  <div class="ab-pe">
+    <p class="abertura-txt" id="splashTxt" role="status" aria-live="polite"></p>
+    <div class="abertura-barra" id="splashBarra" aria-hidden="true"><span></span></div>
+  </div>
 </div>
 
 <div class="janela" id="janela">
@@ -34,40 +44,36 @@
     <div class="controles-janela">
       <button class="btn-janela" id="minimizar" tabindex="-1" data-t-aria="janela.minimizar"><svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg></button>
       <button class="btn-janela" id="maximizar" tabindex="-1" data-t-aria="janela.maximizar"><svg viewBox="0 0 12 12"><path d="M2.5 2.5h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
-      <button class="btn-janela fechar" id="fechar" tabindex="-1" data-t-aria="janela.fechar"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button class="f btn-janela fechar" id="fechar" data-t-aria="janela.fechar"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.2"/></svg></button>
     </div>
   </header>
 
   <div class="recados">
     <div class="recado" id="avisoTopo"><span id="avisoTxt"></span><button class="f btn-recado" id="avisoBtn"></button></div>
     <div class="recado" id="estadoLinha" role="status" aria-live="polite"><span id="estadoMsg"></span><button class="f btn-recado" id="estadoBtn" data-t="detalhes" hidden></button></div>
+    <div class="recado" id="detAviso"><span id="detAvisoTxt"></span><button class="f btn-recado" id="detOk" data-t="det.ok"></button></div>
+    <div class="recado" id="guardadoAviso"><span data-t="f10.guardado"></span><button class="f btn-recado" id="guardadoOk" data-t="det.ok"></button></div>
   </div>
 
   <!-- uma tela por vez: em cima do horizonte, o que está acontecendo; embaixo, o que fazer -->
   <main>
     <section class="tela" data-id="pronto">
-      <div class="alto"><h1 class="nome">vblank.lab</h1><p class="texto" id="prontoTxt"></p>
-        <div class="meta">
-          <p class="qual-desc det-linha" id="detectado"></p>
-          <p class="qual-desc det-atalhos" id="atalhos" data-t="atalhos"></p>
-          <p class="qual-desc det-selo" id="detSelos" hidden></p>
-          <p class="qual-desc dica-menu" id="dicaMenu" hidden></p>
-        </div></div>
+      <div class="alto"><h1 class="nome">vblank.lab</h1><div class="folha larga"><p class="texto" id="prontoTxt"></p></div></div>
       <div class="baixo">
         <button class="f principal" id="jogar" data-t="jogar"></button>
-        <div class="f qualidade" id="qualidade" role="radiogroup" tabindex="0" data-t-aria="qual.titulo"></div>
-        <p class="qual-desc" id="qualDesc" aria-live="polite"></p>
-        <button class="f btn" id="persBtn" data-t="pers.abrir" hidden></button>
-        <div class="det-avisos">
-        <div class="det-aviso" id="detAviso" hidden><p id="detAvisoTxt"></p><button class="f btn" id="detOk" data-t="det.ok"></button></div>
-        <div class="det-aviso" id="guardadoAviso" hidden><p data-t="f10.guardado"></p><button class="f btn" id="guardadoOk" data-t="det.ok"></button></div>
+        <div class="folha larga escolha">
+          <div class="escolha-topo">
+            <div class="f qualidade" id="qualidade" role="radiogroup" tabindex="0" data-t-aria="qual.titulo"><i class="marcador" id="marcador" aria-hidden="true"></i></div>
+            <button class="f btn" id="persBtn" data-t="pers.abrir" hidden></button>
+          </div>
+          <p class="qual-desc" id="qualDesc" aria-live="polite"></p>
+          <p class="maquina" id="maquina"></p>
         </div>
-        <p class="qual-desc" id="prontoPlaca"></p>
-              </div>
+      </div>
     </section>
 
     <section class="tela" data-id="passo">
-      <div class="alto"><h1 class="titulo" id="passoTit"></h1><p class="texto" id="passoTxt"></p></div>
+      <div class="alto"><h1 class="titulo" id="passoTit"></h1><div class="folha"><p class="texto" id="passoTxt"></p></div></div>
       <div class="baixo"><div class="acoes" id="passoAcoes"></div></div>
     </section>
 
@@ -79,13 +85,16 @@
       <div class="baixo">
         <div class="reserva" id="andBarra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="andTit"><span></span></div>
         <p class="medidas"><span id="andA"></span><span id="andB"></span><span id="andC"></span></p>
-        <p class="texto" id="andTxt"></p>
-        <p class="texto aviso-conta" id="contaPrep" role="status" hidden></p>
+        <div class="folha larga">
+          <p class="texto aviso-conta" id="contaPrep" role="status" hidden></p>
+          <p class="texto" id="andTxt"></p>
+        </div>
       </div>
+      <div class="ajudante" id="ajudante"></div>
     </section>
 
     <section class="tela" data-id="jogando">
-      <div class="alto"><h1 class="titulo" data-t="jogar.aberto"></h1><p class="texto" data-t="jogando.txt"></p><p class="texto" id="jogMundo"></p><p class="texto" id="jogPlaca"></p></div>
+      <div class="alto"><h1 class="titulo" data-t="jogar.aberto"></h1><div class="folha"><p class="texto" data-t="jogando.txt"></p><p class="texto" id="jogMundo"></p><p class="texto aviso" id="jogPlaca"></p></div></div>
       <div class="baixo"><p class="medidas"><span id="jogPerfil"></span><span id="jogBuild"></span></p></div>
     </section>
   </main>
@@ -94,7 +103,9 @@
     <button class="f estado" id="estado" aria-haspopup="dialog"><i class="estado-ponto" aria-hidden="true"></i><span id="estadoTxt"></span></button>
     <span class="versao" id="versao"></span>
     <button class="f novo" id="novidadesBtn" hidden></button>
-    <button class="f menu-btn" id="menuBtn" data-t="apr.menu_btn" hidden></button>
+    <button class="f menu-btn" id="menuBtn" data-t="ctl.titulo"></button>
+    <button class="f menu-btn sup-btn" id="supBtn" hidden></button>
+    <div class="dica-box" id="dicaBox" hidden><span class="dica-tit" data-t="ctl.no_jogo"></span><div id="dicaEspera"></div></div>
     <div class="dicas" id="dicas" aria-hidden="true">
       <span class="dica so-pronto"><i class="tecla" data-g="lados"></i><span data-t="qual.titulo"></span></span>
       <span class="dica"><i class="tecla" data-g="ok"></i><span data-t="dica.confirmar"></span></span>
@@ -108,7 +119,7 @@
 <aside class="detalhes" id="detalhes" role="dialog" aria-modal="true" aria-labelledby="tDetalhes" inert>
   <header class="det-topo">
     <h2 class="det-tit" id="tDetalhes" data-t="detalhes"></h2>
-    <button class="f btn-x" id="fecharDetalhes" data-t-aria="detalhes.fechar"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <i class="tecla det-tecla" data-g="voltar" aria-hidden="true"></i><button class="f btn-x" id="fecharDetalhes" data-t-aria="detalhes.fechar"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"/></svg></button>
   </header>
   <div class="det-corpo" id="detCorpo">
     <section id="novidades" hidden><h3 class="det-sub" id="novidadesTit"></h3><p class="det-txt linhas" id="novidadesTxt"></p></section>
@@ -125,11 +136,19 @@
         <button class="f btn" id="otimBtn" role="switch" aria-checked="true" aria-describedby="otimDica"></button>
         <p class="det-txt" id="otimDica" data-t="otim.dica"></p>
       </div>
+      <p class="det-txt" id="infoTeclas"><span data-t="atalhos"></span><br><span id="dicaMenu"></span></p>
       <p class="det-txt" id="infoGpu"></p>
+      <p class="det-txt" id="infoSelos"></p>
       <p class="det-txt" data-t="avancado.fsr"></p>
     </section>
+    <section><h3 class="det-sub" data-t="sobre.titulo"></h3><ul class="testados" id="testados"></ul><p class="det-txt" id="testadosNota"></p></section>
     <section><h3 class="det-sub" data-t="faq.titulo"></h3><div class="faq" id="faq"></div></section>
-    <section><h3 class="det-sub" id="tRegistro" data-t="detalhes.registro"></h3><pre class="log f" id="log" tabindex="0"></pre></section>
+    <section><h3 class="det-sub" id="tRegistro" data-t="detalhes.registro"></h3><pre class="log f" id="log" tabindex="0"></pre><div class="linha-btns"><button class="f btn" id="copiarLog" data-t="registro.copiar"></button></div>
+      <div id="ajudaBox" hidden>
+        <p class="det-txt" data-t="ajuda.vai"></p><p class="det-txt" data-t="ajuda.nao_vai"></p>
+        <div class="linha-btns"><button class="f btn" id="ajudaBtn" role="switch" aria-checked="false"></button><button class="f btn" id="ajudaVer" aria-expanded="false" data-t="ajuda.ver"></button><button class="f btn" id="ajudaApagar" data-t="ajuda.apagar"></button></div>
+        <pre class="log f" id="ajudaUltimo" tabindex="0" hidden></pre>
+      </div></section>
     <p class="det-txt"><span data-t="rodape.credito"></span><br><button class="f link" id="fluxer" data-t="rodape.comunidade"></button></p>
   </div>
 </aside>
@@ -138,7 +157,7 @@
 <aside class="detalhes pers" id="painelPers" role="dialog" aria-modal="true" aria-labelledby="tPers" inert>
   <header class="det-topo">
     <h2 class="det-tit" id="tPers" data-t="pers.titulo"></h2>
-    <button class="f btn-x" id="fecharPers" data-t-aria="detalhes.fechar"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <i class="tecla det-tecla" data-g="voltar" aria-hidden="true"></i><button class="f btn-x" id="fecharPers" data-t-aria="detalhes.fechar"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"/></svg></button>
   </header>
   <div class="det-corpo" id="persCorpo">
     <p class="pers-aviso" id="persDetectado"></p>
@@ -160,13 +179,58 @@
 </aside>
 
 <div class="idiomas" id="painelIdioma" role="dialog" aria-modal="true" aria-labelledby="tIdioma" inert>
-  <div class="idiomas-caixa"><h2 class="det-tit" id="tIdioma" data-t="idioma"></h2><div class="grade-idiomas" id="gradeIdiomas"></div></div>
+  <div class="idiomas-caixa"><header class="idiomas-topo"><h2 class="det-tit" id="tIdioma" data-t="idioma"></h2><button class="f btn-x" id="fecharIdioma" data-t-aria="janela.fechar"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"/></svg></button></header><div class="grade-idiomas" id="gradeIdiomas"></div></div>
 </div>
+
+<!-- convite para mandar relatórios: só quando o serviço existe e a pessoa ainda não respondeu; aceitar chama mais, mas as três respostas se leem e funcionam igual -->
+<div class="idiomas" id="convite" role="dialog" aria-modal="true" aria-labelledby="tConvite" aria-describedby="conviteTxt" inert>
+  <div class="idiomas-caixa convite-caixa">
+    <h2 class="det-tit" id="tConvite" data-t="ajuda.tit"></h2>
+    <p class="convite-txt" id="conviteTxt" data-t="ajuda.txt"></p>
+    <p class="convite-item vai" data-t="ajuda.vai"></p>
+    <p class="convite-item nao" data-t="ajuda.nao_vai"></p>
+    <p class="convite-prazo" data-t="ajuda.prazo"></p>
+    <div class="convite-btns"><button class="f principal" id="ajudaSim" data-t="ajuda.sim"></button><button class="f btn" id="ajudaDepois" data-t="ajuda.depois"></button><button class="f convite-nunca" id="ajudaNunca" data-t="ajuda.nunca"></button></div>
+  </div>
+</div>
+
+<!-- controles: o que cada botão faz dentro do jogo -->
+<aside class="detalhes" id="painelCtl" role="dialog" aria-modal="true" aria-labelledby="tCtl" inert>
+  <header class="det-topo"><h2 class="det-tit" id="tCtl" data-t="ctl.titulo"></h2><i class="tecla det-tecla" data-g="voltar" aria-hidden="true"></i><button class="f btn-x" id="fecharCtl" data-t-aria="detalhes.fechar"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"/></svg></button></header>
+  <div class="det-corpo">
+    <section><h3 class="det-sub" data-t="ctl.no_jogo"></h3><ul class="lista ctl-lista" id="ctlLista"></ul></section>
+    <div class="linha-btns"><button class="f btn" id="ctlTreinar" data-t="apr.menu_btn"></button></div>
+  </div>
+</aside>
+
+<!-- fale com a gente: só existe com o serviço no ar -->
+<aside class="detalhes" id="painelSup" role="dialog" aria-modal="true" aria-labelledby="tSup" inert>
+  <header class="det-topo"><h2 class="det-tit" id="tSup" data-t="sup.titulo"></h2><i class="tecla det-tecla" data-g="voltar" aria-hidden="true"></i><button class="f btn-x" id="fecharSup" data-t-aria="detalhes.fechar"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"/></svg></button></header>
+  <div class="det-corpo">
+    <section class="sup-form">
+      <p class="det-txt" data-t="sup.txt"></p>
+      <div class="pers-opcoes" id="supTipos" role="radiogroup" aria-labelledby="tSup"></div>
+      <textarea class="f sup-texto" id="supTexto" maxlength="1000" rows="5" data-t-ph="sup.campo" data-t-aria="sup.campo"></textarea>
+      <p class="sup-pe"><span data-t="sup.cuidado"></span><span id="supConta"></span></p>
+      <div id="supJuntoBox" hidden>
+        <button class="f sup-junto" id="supJunto" role="switch" aria-checked="false"><i aria-hidden="true"></i><span data-t="sup.junto"></span></button>
+        <button class="f link" id="supVer" aria-expanded="false" data-t="ajuda.ver"></button>
+        <pre class="log f" id="supPartida" tabindex="0" hidden></pre>
+      </div>
+      <div class="sup-envio"><button class="f principal" id="supEnviar" data-t="sup.enviar"></button><p class="sup-recado" id="supRecado" role="status"></p></div>
+    </section>
+    <section id="supSuas" hidden><h3 class="det-sub" data-t="sup.suas"></h3><ul class="lista sup-lista" id="supLista"></ul></section>
+  </div>
+</aside>
 
 <script src="demo.js"></script>
 <script src="dispositivos.js"></script>
 <script src="apresentacao.js"></script>
 <script src="cena.js"></script>
+<script src="mascote.js"></script>
+<script src="abertura.js"></script>
+<script src="controles.js"></script>
+<script src="suporte.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

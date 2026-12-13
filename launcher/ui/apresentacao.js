@@ -124,8 +124,8 @@ const Apresenta = (() => {
           <div class="apr-tela aberto" id="aprTela" role="img">
             <i class="apr-sol"></i><i class="apr-morro"></i><i class="apr-chao"></i>
             <div class="apr-menu">
-              <div class="apr-abas"><b class="on"></b><b></b><b></b><b></b></div>
-              <div class="apr-linhas"><i class="apr-sel"></i>${[0, 1, 2, 3, 4].map(() => `<p><span></span><u><s></s></u></p>`).join("")}</div>
+              <div class="apr-abas"><b class="on"></b><b></b><b></b></div>
+              <div class="apr-linhas"><i class="apr-sel"></i>${[0, 1, 2, 3, 4].map(() => `<p><span></span><u></u></p>`).join("")}</div>
             </div>
             <i class="apr-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
           </div>
@@ -175,12 +175,12 @@ const Apresenta = (() => {
     $a("#aprVoltar").style.visibility = passo === 1 ? "hidden" : "visible";
     $a("#aprTit").textContent = t(`apr.${passo}.tit`);
     $a("#aprTxt").textContent = t(passo === 3 ? "apr.3.txt" : `apr.${passo}.${pad ? "ctl" : "tec"}`, v);
-    $a("#aprFaca").textContent = passo === 1 ? t(`apr.1.faca_${pad ? "ctl" : "tec"}`, v) : passo === 2 ? t("apr.2.faca") : "";
+    $a("#aprFaca").textContent = passo === 1 ? t(`apr.1.faca_${pad ? "ctl" : "tec"}`, v) : passo === 2 ? t("apr.2.faca", v) : "";
     const nome = pad ? t(`apr.disp.${fam}`) : t("apr.disp.teclado");
     $a("#aprDesRot").textContent = nome;
     const tela = $a("#aprTela");
     tela.setAttribute("aria-label", t("apr.tela_aria"));
-    $a("#aprDes").setAttribute("aria-label", pad ? t("apr.des_ctl", { nome, combo: c }) : t("apr.des_tec"));
+    $a("#aprDes").setAttribute("aria-label", pad ? t("apr.des_ctl", { nome, combo: c }) : t("apr.des_tec", v));
     document.querySelectorAll("#apresenta .apr-pontos li").forEach((li, i) => li.classList.toggle("on", i + 1 === passo));
     trocaTeclado();
   }
@@ -225,7 +225,7 @@ const Apresenta = (() => {
     $a("#aprTela").classList.toggle("aberto", on);
   }
   function pintaLinhas() {
-    const larg = [[.62, .5, .74, .4, .56], [.45, .7, .38, .66, .52], [.58, .36, .6, .72, .44], [.5, .64, .48, .34, .7]][aba];
+    const larg = [[.62, .5, .74, .4, .56], [.45, .7, .38, .66, .52], [.58, .36, .6, .72, .44]][aba];
     $a(".apr-linhas").style.setProperty("--i", linha);
     $a(".apr-linhas").querySelectorAll("p").forEach((p, i) => {
       p.firstElementChild.style.setProperty("--w", larg[i]);
@@ -242,8 +242,8 @@ const Apresenta = (() => {
     if (a === "cima") linha = (linha + 4) % 5;
     else if (a === "baixo") linha = (linha + 1) % 5;
     else if (a === "ok") lig[linha] = !lig[linha];
-    else if (a === "lb") aba = (aba + 3) % 4;
-    else if (a === "rb") aba = (aba + 1) % 4;
+    else if (a === "lb") aba = (aba + 2) % 3;
+    else if (a === "rb") aba = (aba + 1) % 3;
     else if (a === "voltar") { mostraMenu(false); return; }
     pintaLinhas();
   }

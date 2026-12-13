@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const [, , modo, ...args] = process.argv;
-const aqui = import.meta.dirname, porta = 4377, portaCdp = 9377;
+const aqui = import.meta.dirname, porta = 20000 + (process.pid % 9000) * 2, portaCdp = porta + 1;
 const dorme = (ms) => new Promise((r) => setTimeout(r, ms));
 const IDIOMAS = JSON.parse(readFileSync(join(aqui, "..", "ui", "idiomas.json"), "utf8")).map((i) => i.codigo); // todos os idiomas da lista
 const TAMANHOS = ["1280x720", "800x560", "1024x768", "1920x1080", "2560x1080", "3840x2160"];
@@ -25,7 +25,10 @@ const TELAS = ["pronto", "falta_dump", "incompleto", "pasta", "gpu", "sem_rede",
   // coluna esquerda da tela pronta contra o rodapé: 3 perfis, com e sem menu de mods, com e sem "ainda não testado"
   "pronto/c1?perfil=fiel&menu=1&gpu=nvidia&cpu=amd", "pronto/c2?perfil=leve", "pronto/c3?perfil=personalizado&menu=1&gpu=nvidia&cpu=amd&trocou=2&guardado=1",
   "pronto/c4?perfil=personalizado", "pronto/c5?perfil=leve&menu=1&cpu=amd", "pronto/c6?perfil=fiel&gpu=nvidia",
+  // a foto do PC2 (13/12): primeira vez + notebook com duas placas + placa não testada + menu + novidades, nas três qualidades
+  "pronto/primeira?perfil=fiel&menu=1&gpu=nvidia&duas=1", "pronto/primeira?perfil=personalizado&menu=1&gpu=nvidia&duas=1", "pronto/novidades?perfil=personalizado&menu=1&gpu=nvidia&duas=1&trocou=2",
   "sem_permissao/pior", "build_disco_cheio/pior", "build_antivirus", "build_relogio", "build_build_corrompida", "build_sem_build", "build_assinatura",
+  "pronto?convite=1", "pronto/detalhes?convite=sim", "pronto/controles?menu=1", "pronto/suporte?convite=sim&partida=1&sup=resposta", "shaders?menu=1&convite=sim", "baixando?menu=1&convite=sim",
   "pronto/jogo_erro", "baixando/parado", "pronto/pior", "incompleto/pior", "falta_dump/pior", "baixando/pior"];
 
 const perfil = mkdtempSync(join(tmpdir(), "vbl-edge-"));
@@ -39,11 +42,12 @@ async function ligar() {
   let alvo;
   for (let i = 0; i < 60 && !alvo; i++) {
     await dorme(250);
-    try { alvo = (await (await fetch(`http://127.0.0.1:${portaCdp}/json`)).json()).find((p) => p.type === "page"); } catch { /* ainda abrindo */ }
+    try { alvo = (await (await fetch(`http://127.0.0.1:${portaCdp}/json`)).json()).find((p) => p.type === "page" && !p.url.startsWith("edge:")); } catch { /* ainda abrindo */ }
   }
   if (!alvo) throw new Error("o Edge não abriu");
   ws = new WebSocket(alvo.webSocketDebuggerUrl);
   await new Promise((ok, ruim) => { ws.onopen = ok; ws.onerror = ruim; });
+  ws.onclose = () => { for (const [, ruim] of espera.values()) ruim(new Error("o navegador fechou")); espera.clear(); };
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
     if (d.id) { const [ok, ruim] = espera.get(d.id); espera.delete(d.id); d.error ? ruim(new Error(d.error.message)) : ok(d.result); }
@@ -84,12 +88,41 @@ async function prints([pasta, idiomas = "pt-BR", tam = "1280x720", quais = ""]) 
   console.log("prints em", pasta);
 }
 
+// o robô, pose por pose: uma folha com cada ação em vários instantes (anda o relógio dele na mão)
+async function mascote([pasta]) {
+  mkdirSync(pasta, { recursive: true });
+  await tamanho("1280x720"); await abrir("pronto", "pt-BR", "", 1600);
+  await js(`(() => { const d = document.createElement("div"); d.id = "provaM"; Object.assign(d.style, { position: "fixed", inset: "0", zIndex: 99, background: "#170D24", display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", alignContent: "center" }); document.body.append(d); })()`);
+  const folhas = { chegada: [["anda", .05], ["anda", .25], ["anda", .45], ["ola", .35], ["ola", .62], ["ola", 1.1]], trabalho: [["trabalha", .3], ["trabalha", .75], ["trabalha", 4.1], ["trabalha", 4.28], ["trabalha", 6.9], ["trabalha", 7.8]], fim: [["feliz", .27], ["feliz", .52], ["feliz", 1.2], ["tchau", .5], ["parado", 1], ["triste", 1]] };
+  for (const [nome, poses] of Object.entries(folhas)) {
+    await js(`(() => { const d = document.querySelector("#provaM"); d.replaceChildren(); for (const [e, t] of ${JSON.stringify(poses)}) { const r = Mascote.criar(d); r.palco.classList.add("on"); r.teste.parar(); if (e === "anda") { r.teste.por(-40); r.chegar(""); r.teste.avancar(t + .35); } else { r.teste.por(292); r.progresso(62); if (e === "feliz" || e === "tchau") { r.comemorar(); r.progresso(100); } r.teste.mudar("parado"); r.teste.avancar(.6); r.teste.mudar(e); r.teste.avancar(t); } } })()`);
+    await dorme(500); await foto(join(pasta, `robo-${nome}.png`));
+  }
+}
+
+// grava a abertura (ou qualquer tela) quadro a quadro, em tempo real: filme <pasta> "<tela?extra>" <ms> [tamanho]
+async function filme([pasta, tela = "pronto?abre=1", ms = "4500", tam = "1280x720"]) {
+  mkdirSync(pasta, { recursive: true });
+  await tamanho(tam);
+  const quadros = [];
+  ouvintes.set("Page.screencastFrame", (p) => { quadros.push([p.metadata.timestamp, p.data]); cdp("Page.screencastFrameAck", { sessionId: p.sessionId }); });
+  const [dt, extra = ""] = tela.split("?"), [demo, t = ""] = dt.split("/");
+  await cdp("Page.startScreencast", { format: "jpeg", quality: 88, everyNthFrame: 1 });
+  await cdp("Page.navigate", { url: `http://127.0.0.1:${porta}/index.html?demo=${demo}&tela=${t}&lang=pt-BR&${extra}` });
+  await dorme(Number(ms)); await cdp("Page.stopScreencast");
+  const t0 = quadros[0][0];
+  quadros.forEach(([q, d]) => writeFileSync(join(pasta, `q${String(Math.round((q - t0) * 1000)).padStart(6, "0")}.jpg`), Buffer.from(d, "base64")));
+  console.log(quadros.length, "quadros em", ms, "ms;", erros.length ? "ERROS " + [...new Set(erros)].join(" | ") : "sem erro");
+}
+
 async function checar([so = "", telasSo = ""]) {
   let total = 0; const ruins = [], quais = so && so !== "todos" ? so.split(",") : IDIOMAS; // checar ar,fa,th: só estes idiomas; o 2º argumento limita as telas (checar todos pronto/detalhes,jogando/conta)
   for (const t of telasSo ? telasSo.split(",") : TELAS) {
     await tamanho(TAMANHOS[0]); await abrir(t, "pt-BR", "", t === "baixando" || t === "shaders" ? 4300 : 2100);
     for (const l of quais) {
-      await js(`usarIdioma(${JSON.stringify(l)})${t.endsWith("atualizando") ? ".then(() => passoAbertura({ fase: 'baixando', versao: '0.2.1', baixado: 3, total: 5 }))" : ""}.then(() => document.fonts.ready).then(() => 1)`);
+      await js(`usarIdioma(${JSON.stringify(l)})${t.endsWith("atualizando") ? ".then(() => passoLauncher({ fase: 'baixando', versao: '0.3.2', baixado: 3, total: 5 }))" : ""}.then(() => document.fonts.ready).then(() => 1)`);
+      // a dica do rodapé no pior caso: os botões de segurar e o texto mais comprido do idioma
+      if (t.includes("menu=1&convite=sim")) await js(`(() => { const p = document.querySelector("#dicaEspera p"), k = (x) => '<kbd class="tecla">' + x + "</kbd>"; p.querySelector(".ctl-teclas").innerHTML = "<small>" + t("ctl.segure") + "</small>" + ["L1", "R1", "Options"].map(k).join("+"); p.lastElementChild.textContent = ["mods", "ajustes", "abas", "fg", "pessoa", "mouse"].map((i) => t("ctl." + i)).sort((a, b) => b.length - a.length)[0]; })()`);
       if (t.endsWith("erro")) await js("recado(t('erro.dump_nao_achado'), true)");
       if (t.endsWith("conta") || t.endsWith("conta_ctl") || t.endsWith("conta_prep")) await js(`avisoConta(${t.endsWith("conta_prep")})`);
       for (const tam of TAMANHOS) {
@@ -165,8 +198,9 @@ async function navegar() {
   casos.push([`custo real: ${custo.map((v) => v || "-").join(" ")}`, custo.join() === ",12%,12%,31%,31%,31%,98%,99%,99%,100%"]);
   await js(`VBLANK_SHADERS(${JSON.stringify([c(2400, 12)])})`);
   casos.push(["custo real: sem contagem na tela", (await js("document.querySelector('#andA').textContent")) === ""]);
-  await js("shaders.amostras = [{ em: 0, pct: 10 }, { em: 100000, pct: 20 }]"); casos.push(["custo real: falta em minutos pelo ritmo", (await js("faltaShaders()")) === 13]);
-  await js("shaders.amostras = [{ em: 0, pct: 10 }, { em: 20000, pct: 20 }]"); casos.push(["custo real: não chuta cedo demais", (await js("faltaShaders()")) === null]);
+  // o tempo que falta é o que o jogo diz (resta), o mesmo do painel dele
+  await js(`VBLANK_SHADERS(${JSON.stringify([{ ...c(2400, 12), resta: 780 }])})`);
+  casos.push(["custo real: o tempo que falta é o do jogo", /13 min/.test(await js("restaShaders(780)"))]);
   // patch 405: o driver perdeu o cache; é aviso, não mexe no número, e não apaga um motivo mais preciso
   const texto = "document.querySelector('#andTxt').textContent", frio = { fase: "cache_frio" };
   const n2 = await js(`VBLANK_SHADERS(${JSON.stringify([c(2400, 12), frio, c(2500, 13)])})`);
@@ -184,14 +218,14 @@ async function navegar() {
     casos.push([`motivo "${motivo}" depois do começo do preparo: ${a.slice(0, 40)}`, a.startsWith(comeco)]);
   }
   // duas placas: a tela de início diz qual vai ser usada, e se o jogo abriu em outra
-  const naTela = "document.querySelector('#prontoPlaca').textContent";
-  for (const [tela, diz] of [["", ""], ["duas_placas", "Placa de vídeo em uso: AMD Radeon RX 6600M"], ["outra_placa", "O jogo abriu em outra placa de vídeo: AMD Radeon(TM) 780M"]]) {
+  const naTela = "document.querySelector('#maquina').textContent";
+  for (const [tela, diz] of [["", "AMD Radeon RX 6600M · Intel Core i7-13620H"], ["duas_placas", "AMD Radeon RX 6600M · Intel Core i7-13620H"], ["outra_placa", "O jogo abriu em outra placa de vídeo: AMD Radeon(TM) 780M"]]) {
     await abrir(tela ? `pronto/${tela}` : "pronto"); casos.push([`placa na tela (${tela || "uma só"}): ${await js(naTela)}`, (await js(naTela)) === diz]);
   }
   // Média e Máxima: nem aparecem na tela (só Fiel 1:1 e Leve), e a seta não chega a elas
   await abrir("pronto"); for (let i = 0; i < 4; i++) { await apertar("teclado", "dir"); await dorme(60); }
-  casos.push(["só Fiel 1:1 e Leve na tela", (await js("[...document.querySelectorAll('.opcao')].map((o) => o.dataset.id).join()")) === "fiel,leve" && !/breve/i.test(await js("document.querySelector('#qualidade').textContent"))]);
-  casos.push(["seta não passa da Leve", (await js("perfil")) === "leve"]);
+  casos.push(["só Fiel 1:1, Leve e Personalizado na tela", (await js("[...document.querySelectorAll('.opcao')].map((o) => o.dataset.id).join()")) === "fiel,leve,personalizado" && !/breve/i.test(await js("document.querySelector('#qualidade').textContent"))]);
+  casos.push(["seta não passa da última", (await js("perfil")) === "personalizado"]);
   for (const [nome, ok] of casos) { console.log(ok ? "ok   " : "FALHA", nome); if (!ok) process.exitCode = 1; }
 }
 
@@ -222,6 +256,23 @@ async function gravar([pasta, tipo = "xbox"]) {
 
 // Apresentação do menu: o nome de um botão nunca pode cruzar outro botão, outro nome nem sair do desenho;
 // e a caixa tem a mesma altura no teclado e em qualquer controle, nos 3 passos.
+// passos <idiomas|todos>: os 3 passos da apresentação, teclado e controle, em cada idioma e tamanho
+async function passos([idiomas = "todos"]) {
+  const lista = idiomas === "todos" ? JSON.parse(readFileSync(new URL("../ui/idiomas.json", import.meta.url), "utf8")).map((i) => i.codigo) : idiomas.split(",");
+  let n = 0, ruim = 0;
+  for (const l of lista) {
+    await abrir("pronto", l, "&menu=1", 1500);
+    for (const [w, h] of [[1280, 720], [800, 560]]) {
+      await tamanho(`${w}x${h}`);
+      for (const [modo, fam] of [["teclado", "xbox"], ["controle", "xbox"], ["controle", "ps5"]]) for (const p of [1, 2, 3]) {
+        const r = await js(`(async () => { Apresenta.fechar(); Apresenta.abrir({ modo: "${modo}", fam: "${fam}", passo: ${p} }); await new Promise((r) => setTimeout(r, 260)); return JSON.stringify(VBLANK_CHECAR()); })()`);
+        n++; const v = JSON.parse(r || '["sem resposta"]'); if (v.length) { ruim++; console.log(l, modo, fam, p, `${w}x${h}:`, v.slice(0, 3).join(" | ")); }
+      }
+    }
+  }
+  console.log("passos checados:", n, "com problema:", ruim);
+}
+
 async function desenhos() {
   const FAMILIAS = ["xbox", "ps4", "ps5", "switch", "8bitdo", "generico"], falhas = [];
   let n = 0;
@@ -241,7 +292,7 @@ async function desenhos() {
         const nomes = [...document.querySelectorAll(".rot.vis .rot-txt")].map((g) => [g.parentNode.dataset.r, R(g)]);
         const partes = [...document.querySelectorAll("#aprDes .p .forma, #aprDes .corpo")].map((e) => [e.closest(".p")?.dataset.p || "corpo", R(e)]);
         const cx = R(document.querySelector(".apr-desenho")), svg = R(document.querySelector("#aprDes svg"));
-        const esperado = passo === 1 ? 2 : passo === 2 ? 5 : 0;
+        const esperado = passo === 1 ? 3 : passo === 2 ? 5 : 0;
         if (nomes.length !== esperado) ruins.push(fam + " p" + passo + ": " + nomes.length + " nomes visíveis, esperava " + esperado);
         for (const [id, a] of nomes) {
           for (const [p, b] of partes) if (cruza(a, b)) ruins.push(fam + " p" + passo + ": nome " + id + " cruza o botão " + p);
@@ -264,7 +315,7 @@ async function desenhos() {
         // o que a tela pede de verdade: o que o passo cita está aceso (alvo) e tem nome
         const alvos = [...document.querySelectorAll("#aprDes .p.alvo")].map((e) => e.dataset.p);
         if (passo === 3 && alvos.length) ruins.push(fam + " p3: botão em destaque no último passo");
-        if (passo === 1 && !(alvos.includes("view") && alvos.includes("menu"))) ruins.push(fam + " p1: View e Menu não estão em destaque");
+        if (passo === 1 && !["lb", "rb", "menu"].every((b) => alvos.includes(b))) ruins.push(fam + " p1: LB, RB e Menu não estão em destaque");
         alturas["c-" + fam + "-" + passo] = Math.round(R(document.querySelector(".apr-caixa")).height);
       }
       for (const passo of [1, 2, 3]) { await abrirCom("teclado", undefined, passo); alturas["t-" + passo] = Math.round(R(document.querySelector(".apr-caixa")).height); }
@@ -285,7 +336,7 @@ async function desenhos() {
 // e usando só as quatro setas (a mesma função `mover` do controle), todo item focável é alcançado; o foco nunca cai
 // no corpo da página; e todo item mostra o anel de foco (opacidade 1 depois da transição).
 async function alcance() {
-  const PAINEIS = [["", ""], ["pronto", "detalhes"], ["pronto", "idiomas"]];
+  const PAINEIS = [["", ""], ["pronto", "detalhes"], ["pronto", "idiomas"], ["pronto", "controles"], ["pronto", "suporte"]];
   const falhas = []; let n = 0;
   await tamanho("1280x720");
   for (const t of TELAS) {
@@ -325,8 +376,8 @@ async function alcance() {
   }
   // painéis abertos: o foco fica preso dentro dele, chega a tudo, e voltar fecha e devolve o foco
   for (const [t, p] of PAINEIS.slice(1)) {
-    await abrir(t, "pt-BR", `&menu=1`, 1700);
-    const abre = { detalhes: "abrirDetalhes()", idiomas: "abrirIdiomas()", aviso: "0" }[p];
+    await abrir(t, "pt-BR", p === "suporte" ? "&menu=1&convite=sim&partida=1&sup=resposta" : "&menu=1", 1700);
+    const abre = { detalhes: "abrirDetalhes()", idiomas: "abrirIdiomas()", controles: "$('#menuBtn').click()", suporte: "$('#supBtn').click()" }[p];
     await js(abre + ", 0"); await dorme(500);
     const r = await js(`(async () => {
       const ruins = [], id = (e) => e.id || (e.className + ":" + e.textContent.trim().slice(0, 18));
@@ -348,7 +399,7 @@ async function alcance() {
 
 try {
   await ligar();
-  await ({ prints, checar, navegar, gravar, desenhos, alcance }[modo] || (() => { throw new Error("use: prints, checar, navegar, gravar, desenhos ou alcance"); }))(args);
+  await ({ prints, mascote, filme, checar, navegar, gravar, desenhos, alcance, passos }[modo] || (() => { throw new Error("use: prints, checar, navegar, gravar, desenhos ou alcance"); }))(args);
   if (erros.length) { console.log("erros da página:", [...new Set(erros)].join("\n")); process.exitCode = 1; }
 } catch (e) { console.error(e); process.exitCode = 1; } finally {
   try { await Promise.race([cdp("Browser.close"), dorme(1500)]); } catch { /* já fechou */ }

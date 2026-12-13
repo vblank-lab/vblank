@@ -41,6 +41,18 @@ Com `-UrlBase`, ele recusa uma build com `C:\Users\<nome>` dentro: compile o lar
 
 4. Crie `launcher-v0.1.1` com o exe e o `.minisig`; depois atualize `canal-launcher`.
 
+### Notas do launcher 0.3.1 (para `-NotasPt` e `-NotasEn`)
+
+- PT: `Abertura nova, como a de um console. Um robô mecânico cuida das atualizações e avisa quando termina. O tempo que falta para preparar os shaders agora é o mesmo do painel do jogo. No Personalizado, o Automático mostra qual opção ele usa no seu PC. Mais contraste atrás dos textos. Os registros saem sem o seu nome, o nome do PC nem as suas pastas, e há um botão para copiar. Página nova com dicas e os atalhos do jogo, e a lista dos PCs em que testamos.`
+- EN: `New opening, like a console's. A mechanic robot takes care of updates and tells you when it is done. The time left to prepare the shaders is now the same as in the game's panel. In Custom, Automatic shows which option it uses on your PC. More contrast behind the texts. Logs no longer carry your name, your PC's name or your folders, and there is a button to copy them. New page with tips and the game's shortcuts, and the list of PCs we tested on.`
+
+Se o suporte for ao ar junto: `Canto de suporte: mande uma mensagem e leia a resposta no launcher. O envio de registros só acontece se você aceitar.` / `Support corner: send a message and read the reply in the launcher. Logs are only sent if you agree.`
+
+### Notas da build depois da 0.2.0 (nossos 890 a 899)
+
+- PT: `Menu de mods novo (F4, ou segure LB+RB+Menu): abas, controle e transições suaves. Painéis do F9 e do F10 no mesmo visual; o F9 mostra sempre o FPS real e o da geração de quadros. O tempo que falta para preparar os shaders ficou certo. Em placas NVIDIA, cinco efeitos que ficavam de fora voltaram. Com mouse e teclado, os avisos mostram um mouse no lugar do direcional. A primeira partida prepara parte dos shaders de novo, uma vez só.`
+- EN: `New mod menu (F4, or hold LB+RB+Menu): tabs, controller support and smooth transitions. F9 and F10 panels share the same look; F9 always shows the real FPS and the frame generation one. The time left to prepare the shaders is now right. On NVIDIA cards, five effects that were left out are back. With mouse and keyboard, prompts show a mouse instead of the stick. The first start prepares some of the shaders again, only once.`
+
 ### Notas do launcher 0.3.0 (para `-NotasPt` e `-NotasEn`)
 
 - PT: `Novo perfil Personalizado: parta da Fiel 1:1 ou da Leve e escolha console, resolução, upscaler, limite de FPS, geração de quadros (2x a 6x, em qualquer placa), ray tracing, Reflex e Anti-Lag 2, e abra as opções avançadas, as mesmas do menu F10 do jogo. O launcher agora reconhece a sua placa de vídeo e o seu processador ao abrir e já deixa o melhor escolhido (DLSS nas placas NVIDIA RTX, FSR 4 nas Radeon novas, FSR 3 nas outras). O menu F10 e o F11 do jogo ficam livres: o launcher grava o padrão uma vez e nunca sobrescreve o que você muda no jogo; se você mudar algo no F10, ele passa para o Personalizado e guarda tudo. O launcher também avisa quando o cache de shaders precisa ser refeito por mudança de conta ou de administrador.`

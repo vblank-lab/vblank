@@ -410,6 +410,31 @@ pub fn ram_mb() -> Option<u64> {
     None
 }
 
+/// Versão do Windows como a pessoa a conhece: "Windows 11 25H2 (26200.7019)". Vazio: não deu para ler.
+#[cfg(windows)]
+pub fn windows_versao() -> String {
+    use windows::core::{w, PCWSTR};
+    use windows::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD, RRF_RT_REG_SZ};
+    let chave = w!("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion");
+    let texto = |v: PCWSTR| {
+        let mut b = [0u16; 64];
+        let mut n = std::mem::size_of_val(&b) as u32;
+        unsafe { RegGetValueW(HKEY_LOCAL_MACHINE, chave, v, RRF_RT_REG_SZ, None, Some(b.as_mut_ptr() as *mut _), Some(&mut n)) }.ok().ok()?;
+        Some(String::from_utf16_lossy(&b[..(n as usize / 2).min(b.len())]).trim_end_matches('\0').to_string())
+    };
+    let mut ubr = 0u32;
+    let mut n = 4u32;
+    let _ = unsafe { RegGetValueW(HKEY_LOCAL_MACHINE, chave, w!("UBR"), RRF_RT_REG_DWORD, None, Some(&mut ubr as *mut u32 as *mut _), Some(&mut n)) };
+    let Some(build) = texto(w!("CurrentBuild")) else { return String::new() };
+    // o registro do Windows 11 ainda diz "Windows 10" no nome: o número da compilação é que vale
+    let nome = if build.parse::<u32>().is_ok_and(|b| b >= 22000) { "Windows 11" } else { "Windows 10" };
+    format!("{nome} {} ({build}.{ubr})", texto(w!("DisplayVersion")).unwrap_or_default()).replace("  ", " ")
+}
+#[cfg(not(windows))]
+pub fn windows_versao() -> String {
+    String::new()
+}
+
 pub fn nucleos() -> usize {
     std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4)
 }

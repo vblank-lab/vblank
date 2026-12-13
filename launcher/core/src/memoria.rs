@@ -92,13 +92,15 @@ pub fn ler() -> Option<Memoria> {
 #[cfg(windows)]
 fn paginacao_do_windows() -> Option<Paginacao> {
     use windows::core::w;
-    use windows::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_MULTI_SZ};
+    use windows::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_NOEXPAND, RRF_RT_REG_EXPAND_SZ, RRF_RT_REG_MULTI_SZ, RRF_RT_REG_SZ};
     let chave = w!("SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management");
     let valor = w!("PagingFiles");
+    // o normal é REG_MULTI_SZ, mas há Windows em que o valor está como texto simples (visto num notebook de fábrica)
+    let tipos = RRF_RT_REG_MULTI_SZ | RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ | RRF_NOEXPAND;
     let mut bytes = 0u32;
-    unsafe { RegGetValueW(HKEY_LOCAL_MACHINE, chave, valor, RRF_RT_REG_MULTI_SZ, None, None, Some(&mut bytes)) }.ok().ok()?;
+    unsafe { RegGetValueW(HKEY_LOCAL_MACHINE, chave, valor, tipos, None, None, Some(&mut bytes)) }.ok().ok()?;
     let mut buf = vec![0u16; (bytes as usize).div_ceil(2) + 1];
-    unsafe { RegGetValueW(HKEY_LOCAL_MACHINE, chave, valor, RRF_RT_REG_MULTI_SZ, None, Some(buf.as_mut_ptr() as *mut _), Some(&mut bytes)) }.ok().ok()?;
+    unsafe { RegGetValueW(HKEY_LOCAL_MACHINE, chave, valor, tipos, None, Some(buf.as_mut_ptr() as *mut _), Some(&mut bytes)) }.ok().ok()?;
     let usados = (bytes as usize / 2).min(buf.len());
     let linhas: Vec<String> = buf[..usados].split(|c| *c == 0).map(String::from_utf16_lossy).collect();
     Some(paginacao_das_linhas(&linhas))

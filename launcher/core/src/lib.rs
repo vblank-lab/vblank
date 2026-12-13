@@ -5,7 +5,8 @@
 //! - nada é executado sem passar pela assinatura ed25519 (minisign) e pelo SHA-256;
 //! - caminhos vindos de fora (zip, manifesto, files.json) passam por `caminho::relativo_seguro`;
 //! - só HTTPS (HTTP apenas em 127.0.0.1/localhost e só quando o chamador libera, para testes);
-//! - nenhum dado pessoal sai da máquina e não há telemetria.
+//! - nenhum dado pessoal sai da máquina: o registro é limpo antes de ir para o disco (`registro::Limpador`), e um
+//!   relatório só sai se a pessoa aceitar o convite (`Estado::ajudar`).
 
 pub mod assinatura;
 pub mod atualizar;
@@ -28,6 +29,9 @@ pub mod pastas;
 pub mod perfis;
 pub mod personalizado;
 pub mod rede;
+pub mod registro;
+pub mod relatorio;
+pub mod suporte;
 pub mod sistema;
 
 pub use erro::{insistir, Erro, Res};

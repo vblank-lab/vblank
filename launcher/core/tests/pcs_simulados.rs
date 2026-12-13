@@ -168,7 +168,8 @@ fn selos_de_nao_testado() {
         let h = hw(p, true);
         let c = Cpu { nome: p.cpu.into(), fabricante: p.cpu_fab.into() };
         let d = padroes::detectado(&h, &c, 0, None, "");
-        let quer = h.nvidia() || p.placa.contains("Arc") || p.nome.contains("desconhecida");
+        let testamos = p.placa == "NVIDIA GeForce RTX 4060 Laptop GPU"; // passou pelo nosso notebook (ui/testados.json)
+        let quer = (h.nvidia() && !testamos) || p.placa.contains("Arc") || p.nome.contains("desconhecida");
         assert_eq!(d.selo_placa, quer, "{}", p.nome);
     }
 }

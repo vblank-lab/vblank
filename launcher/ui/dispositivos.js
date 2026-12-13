@@ -18,12 +18,12 @@ const Disp = (() => {
   const confirma = (f) => (f === "switch" ? 1 : 0);
   const volta = (f) => (f === "switch" ? 0 : 1);
   const NOMES = {
-    xbox: { combo: ["LB", "RB", "Menu"], ok: "A", voltar: "B", lb: "LB", rb: "RB" },
-    ps4: { combo: ["L1", "R1", "Options"], ok: "✕", voltar: "○", lb: "L1", rb: "R1" },
-    ps5: { combo: ["L1", "R1", "Options"], ok: "✕", voltar: "○", lb: "L1", rb: "R1" },
-    switch: { combo: ["L", "R", "+"], ok: "A", voltar: "B", lb: "L", rb: "R" },
-    "8bitdo": { combo: ["L1", "R1", "Start"], ok: "A", voltar: "B", lb: "L1", rb: "R1" },
-    generico: { combo: ["L1", "R1", "Start"], ok: "A", voltar: "B", lb: "L1", rb: "R1" },
+    xbox: { combo: ["LB", "RB", "Menu"], ver: "View", ok: "A", voltar: "B", lb: "LB", rb: "RB" },
+    ps4: { combo: ["L1", "R1", "Options"], ver: "Share", ok: "✕", voltar: "○", lb: "L1", rb: "R1" },
+    ps5: { combo: ["L1", "R1", "Options"], ver: "Create", ok: "✕", voltar: "○", lb: "L1", rb: "R1" },
+    switch: { combo: ["L", "R", "+"], ver: "−", ok: "A", voltar: "B", lb: "L", rb: "R" },
+    "8bitdo": { combo: ["L1", "R1", "Start"], ver: "Select", ok: "A", voltar: "B", lb: "L1", rb: "R1" },
+    generico: { combo: ["L1", "R1", "Start"], ver: "Select", ok: "A", voltar: "B", lb: "L1", rb: "R1" },
   };
   NOMES.ps = NOMES.ps4; // apelido usado nas telas de demonstração
   const nomes = (f) => NOMES[f] || NOMES.generico;

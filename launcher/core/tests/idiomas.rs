@@ -108,9 +108,11 @@ fn todo_codigo_de_erro_tem_frase() {
     }
     codigos.extend(["disco_cheio", "sem_permissao", "arquivo_preso", "antivirus", "disco", "relogio", "sem_build"].map(String::from));
     // internos: não chegam à pessoa, ou a interface troca por outra frase
-    for interno in ["x", "cancelado", "atualizando", "interno", "perfis", "dump_ausente", "atualizar"] {
+    for interno in ["x", "cancelado", "atualizando", "interno", "perfis", "dump_ausente", "atualizar", "recusado"] {
         codigos.remove(interno);
     }
+    // limite de mensagens do suporte: a frase mora junto da tela dele (suporte.js)
+    assert!(codigos.remove("muitas") && base.contains_key("sup.muitas"));
     for c in &codigos {
         let f = vblank_core::checklist::frase_da_build(c);
         assert!(base.contains_key(f), "falta {f}");

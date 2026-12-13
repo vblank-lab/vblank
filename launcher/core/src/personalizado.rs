@@ -89,7 +89,7 @@ impl Hardware {
     }
     /// Placa que ainda não tivemos para testar (NVIDIA e Intel).
     pub fn pouco_testada(&self) -> bool {
-        self.fabricante == NVIDIA || self.fabricante == INTEL
+        (self.fabricante == NVIDIA || self.fabricante == INTEL) && !crate::padroes::ja_testamos(&self.nome)
     }
 }
 
@@ -156,7 +156,26 @@ pub struct Linha {
     pub id: &'static str,
     pub visivel: bool,
     pub escolhido: String,
+    /// qual opção o "Automático" desta linha usa neste PC (`None`: a linha não tem automático, ou quem decide é o jogo)
+    pub usa: Option<&'static str>,
     pub opcoes: Vec<Opcao>,
+}
+
+/// O que o automático faz de verdade. Upscaler e FPS saem do ambiente que o launcher monta (`aplicar`); os outros são o
+/// padrão do larp (crates/larp-game/src/settings.rs: escala `performance`, Reflex `on`, Anti-Lag 2 `off`, gerador "DLSS where
+/// the card has it, else FSR"). A resolução fica de fora: no automático, quem escolhe é o jogo.
+fn usa_no_automatico(hw: &Hardware, e: &Escolhas, linha: &str) -> Option<&'static str> {
+    match linha {
+        "upscaler" => Some(crate::padroes::padrao(hw).upscaler),
+        "qualidade" => Some("desempenho"),
+        "fps" => Some("30"),
+        "gerador" if fg_num(&e.fg) >= 3 => Some("mvfg"),
+        "gerador" if hw.aceita_desbloqueio() && hw.dlss_fg => Some("dlss"),
+        "gerador" => Some("fsr"),
+        "reflex" if hw.nvidia() => Some("on"),
+        "antilag2" if hw.amd() => Some("off"),
+        _ => None,
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -303,7 +322,7 @@ pub fn painel(hw: &Hardware, escolhas: &Escolhas) -> Painel {
     let r = recomendado(hw);
     let mut linhas = Vec::new();
     let mut linha = |id: &'static str, visivel: bool, escolhido: &str, opcoes: Vec<Opcao>| {
-        linhas.push(Linha { id, visivel, escolhido: escolhido.to_string(), opcoes });
+        linhas.push(Linha { id, visivel, escolhido: escolhido.to_string(), usa: usa_no_automatico(hw, &e, id), opcoes });
     };
 
     linha("console", true, &e.console, CONSOLES.iter().map(|c| rec(op(c, true, ""), *c == "series-s")).collect());
@@ -682,6 +701,38 @@ mod testes {
             assert_eq!(a.console, "series-s");
             assert_eq!(a.ini, vec![("frame_generation", "off".to_string()), ("frame_generator", "default".to_string())]);
         }
+    }
+
+    /// A marca "Automático" na opção que ele usa tem de ser verdade: igual ao ambiente que o launcher monta.
+    #[test]
+    fn o_automatico_marca_o_que_usa_neste_pc() {
+        let p = perfis();
+        let intel = Hardware { fabricante: INTEL, nome: "Intel Arc A770".into(), extras: true, ..Default::default() };
+        for hw in [amd(), rtx("RTX 4060 Laptop GPU", true), rtx("RTX 4060", false), intel] {
+            for base in PARTIR_DE {
+                let e = Escolhas::padrao(base);
+                let env = p.env_de(base, true).unwrap();
+                let t = painel(&hw, &e);
+                let usa = |id: &str| t.linhas.iter().find(|l| l.id == id).and_then(|l| l.usa);
+                assert_eq!(usa("fps"), env.get("LARP_FRAME_RATE").map(String::as_str), "{base}");
+                assert_eq!(usa("upscaler"), Some(crate::padroes::padrao(&hw).upscaler), "{}", hw.nome);
+                assert_eq!(usa("resolucao"), None);
+                // toda marca aponta para uma opção que existe, pode ser escolhida e não é o próprio automático
+                for l in t.linhas.iter().filter(|l| l.visivel) {
+                    if let Some(u) = l.usa {
+                        assert!(u != "auto" && l.opcoes.iter().any(|o| o.id == u && o.ok), "{} {} {u}", hw.nome, l.id);
+                    }
+                }
+            }
+        }
+        let usa = |hw: &Hardware, fg: &str, id: &str| {
+            let mut e = Escolhas::padrao("leve");
+            e.fg = fg.into();
+            painel(hw, &e).linhas.iter().find(|l| l.id == id).and_then(|l| l.usa)
+        };
+        let nv = rtx("RTX 4060 Laptop GPU", true);
+        assert_eq!((usa(&nv, "2x", "upscaler"), usa(&nv, "2x", "gerador"), usa(&nv, "4x", "gerador"), usa(&nv, "2x", "reflex")), (Some("dlss"), Some("dlss"), Some("mvfg"), Some("on")));
+        assert_eq!((usa(&amd(), "2x", "gerador"), usa(&amd(), "2x", "antilag2"), usa(&amd(), "2x", "reflex")), (Some("fsr"), Some("off"), None));
     }
 
     #[test]

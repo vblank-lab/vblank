@@ -56,6 +56,12 @@ pub struct Estado {
     /// já viu (ou pulou) a apresentação do menu de mods
     #[serde(default)]
     pub menu_visto: bool,
+    /// mandar relatórios: `None` = ainda não respondeu (nada sai), `Some(true)` = aceitou, `Some(false)` = não quer
+    #[serde(default)]
+    pub ajudar: Option<bool>,
+    /// número sorteado desta instalação, criado só no aceite (`relatorio::sortear_id`)
+    #[serde(default)]
+    pub instalacao: Option<String>,
 }
 
 pub fn pasta_config() -> PathBuf {

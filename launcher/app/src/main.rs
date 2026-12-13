@@ -19,7 +19,7 @@ use vblank_core::estado::Estado;
 use vblank_core::rede::Politica;
 use vblank_core::padroes;
 use vblank_core::personalizado::{self, Escolhas};
-use vblank_core::{atualizar, espaco, idioma, instalacao, jogar, manifesto, pastas, perfis, sistema, Erro};
+use vblank_core::{registro, relatorio, suporte, atualizar, espaco, idioma, instalacao, jogar, manifesto, pastas, perfis, sistema, Erro};
 
 // ---------------------------------------------------------------- estado da sessão
 
@@ -38,6 +38,7 @@ struct App {
     aquecendo: AtomicBool,
     atualizando: AtomicBool,
     log: Mutex<Vec<String>>,
+    arquivo: Mutex<registro::Arquivo>,
     /// a pasta existe, mas não dá para gravar nela (conferido ao abrir e ao trocar de pasta)
     sem_permissao: AtomicBool,
     /// trava de "um launcher por vez"; solta logo antes de reabrir já atualizado
@@ -159,14 +160,11 @@ fn dump_de(e: &Estado) -> PathBuf {
 
 impl App {
     fn registrar(&self, msg: impl AsRef<str>) {
-        let linha = format!("{} {}", agora(), msg.as_ref());
+        // limpa aqui, uma vez: o que está no disco e na tela já pode ser mostrado a quem ajuda
+        let linha = format!("{} {}", agora(), limpador().limpar(msg.as_ref()));
         let raiz = raiz_de(&self.estado.lock().unwrap());
-        if pastas::criada(&raiz) {
-            use std::io::Write;
-            if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(raiz.join("logs").join("launcher.log")) {
-                let _ = writeln!(f, "{linha}");
-            }
-        }
+        let logs = raiz.join("logs");
+        self.arquivo.lock().unwrap().gravar((pastas::criada(&raiz) && logs.is_dir()).then_some(&logs), linha.clone());
         let mut l = self.log.lock().unwrap();
         l.push(linha);
         if l.len() > 300 {
@@ -177,6 +175,45 @@ impl App {
     fn salvar(&self) {
         let _ = self.estado.lock().unwrap().salvar();
     }
+}
+
+fn limpador() -> &'static registro::Limpador {
+    static L: OnceLock<registro::Limpador> = OnceLock::new();
+    L.get_or_init(registro::Limpador::deste_pc)
+}
+
+/// O PC numa lista curta: vai no começo do registro e no relatório.
+fn pc() -> serde_json::Value {
+    let g = gpu().unwrap_or_default();
+    let m = vblank_core::memoria::ler();
+    serde_json::json!({
+        "windows": sistema::windows_versao(),
+        "placa": g.nome, "placa_id": g.id, "driver": g.driver, "vram_mb": g.vram_mb, "integrada": g.integrada,
+        "dxr": g.dxr, "barreiras": g.barreiras, "outras_placas": g.outras,
+        "processador": sistema::cpu().nome, "nucleos": sistema::nucleos(), "ram_mb": sistema::ram_mb(),
+        "memoria_limite_mb": m.map(|m| m.limite_mb), "memoria_em_uso_mb": m.map(|m| m.em_uso_mb),
+        "paginacao": m.map(|m| format!("{:?}", m.paginacao).to_lowercase()),
+    })
+}
+
+fn registrar_pc(app: &App) {
+    let p = pc();
+    let t = |k: &str| match &p[k] { serde_json::Value::Null => "desconhecido".into(), v => v.as_str().map_or_else(|| v.to_string(), str::to_string) };
+    app.registrar(format!("PC: {}; {} (driver {}, {} MB, DXR {}, {}); {} com {} núcleos; RAM {} MB", t("windows"), t("placa"), t("driver"), t("vram_mb"), t("dxr"), t("placa_id"), t("processador"), t("nucleos"), t("ram_mb")));
+    app.registrar(format!("memória: {} de {} MB pedidos, paginação {}", t("memoria_em_uso_mb"), t("memoria_limite_mb"), t("paginacao")));
+}
+
+/// O aviso de erro do próprio launcher (pânico) também fica no registro, mesmo com a janela morta.
+fn registrar_panico(app: &AppHandle) {
+    let app = app.clone();
+    let antes = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |i| {
+        let (app, texto) = (app.clone(), format!("ERRO do launcher: {i}"));
+        // noutra linha de execução: a que caiu pode estar segurando uma das travas do registro
+        std::thread::spawn(move || app.state::<App>().registrar(texto));
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        antes(i);
+    }));
 }
 
 fn agora() -> String {
@@ -238,6 +275,15 @@ fn inicial(app: State<App>) -> Inicial {
     }
     app.sem_permissao.store(pastas::criada(&raiz_de(&e)) && !pastas::gravavel(&raiz_de(&e)), Ordering::SeqCst);
     app.registrar(format!("vblank.lab {} aberto", versao_atual()));
+    static PC_DITO: AtomicBool = AtomicBool::new(false);
+    if !PC_DITO.swap(true, Ordering::SeqCst) {
+        registrar_pc(&app);
+        let logs = raiz_de(&e).join("logs");
+        match registro::podar(&logs) {
+            0 => {}
+            n => app.registrar(format!("{n} logs velhos do jogo apagados (ficam os {} últimos)", registro::LOGS_DO_JOGO)),
+        }
+    }
     let _ = absorver_mudancas(&app, &raiz_de(&e));
     e = app.estado.lock().unwrap().clone();
     // uma vez só: a página recarregada depois de uma queda do WebView2 não joga de novo
@@ -340,6 +386,7 @@ fn avaliar_dump(app: &App, pasta: &Path, req: &Requisitos) -> RelatorioDump {
 fn conferir_agora(app: &App) -> Conferencia {
     let e = app.estado.lock().unwrap().clone();
     let raiz = raiz_de(&e);
+    pastas::refazer(&raiz);
     let builds = raiz.join("builds");
     let (build, pasta_build) = estado_build(app, &builds);
     let req = requisitos(pasta_build.as_deref());
@@ -629,6 +676,7 @@ fn preparar_e_jogar(app: &AppHandle, perfil: String) -> R<Jogada> {
             avisar(&app2, "aquecendo", true);
             let ok = filho.wait().map(|s| s.success()).unwrap_or(false) && jogar::preparo_completo(&log, true);
             st.registrar(format!("aquecimento de shaders terminou (ok: {ok})"));
+            fechar_rodada(&st, &log, "preparo", if ok { 0 } else { -1 }, &versao_build, &perfil);
             if ok {
                 let _ = jogar::marcar_aquecido(&raiz, &versao_build, &marca_perfil, &placa);
             } else {
@@ -669,6 +717,8 @@ fn preparar_e_jogar(app: &AppHandle, perfil: String) -> R<Jogada> {
             registrar_fim(&st, &log);
         }
         sono::jogo_fechou(&app2, codigo);
+        fechar_rodada(&st, &log, "jogo", codigo, &versao_build, &perfil);
+        mandar_relatorios(&app2);
     });
     Ok(Jogada { aquecimento: aq, motivo })
 }
@@ -935,6 +985,160 @@ fn registrar_fim(st: &App, log: &Path) {
     st.registrar(format!("log completo: {}", log.display()));
 }
 
+/// Fim de uma abertura do jogo: o resumo vai para o registro e, só com o aceite da pessoa, um relatório entra na fila.
+fn fechar_rodada(st: &App, log: &Path, tipo: &str, codigo: i32, build: &str, perfil: &str) {
+    let r = registro::Resumo::do_log(log);
+    for l in r.linhas() {
+        st.registrar(l);
+    }
+    let e = st.estado.lock().unwrap().clone();
+    let aceito = e.instalacao.clone().filter(|_| e.ajudar == Some(true));
+    let pers = perfil == perfis::PERSONALIZADO;
+    let v = relatorio::montar(
+        &relatorio::Dados {
+            instalacao: aceito.as_deref().unwrap_or(""),
+            build,
+            idioma: &e.idioma.clone().unwrap_or_else(|| idioma::do_windows().to_string()),
+            perfil,
+            ajustes: serde_json::json!({ "escolhas": e.personalizado.filter(|_| pers), "jogo": pers.then_some(&e.pers_extra), "otimizacoes": e.otimizacoes_extras, "menu_desligado": e.mod_menu_desligado }),
+            pc: pc(),
+            tipo,
+            codigo,
+            resumo: &r,
+            // partida sem nenhum erro: o resumo basta
+            fim_do_log: if codigo == 0 && r.erros.is_empty() { vec![] } else { jogar::fim_do_log(log, 80) },
+        },
+        limpador(),
+    );
+    let p = relatorio::pasta();
+    // sem o aceite, a partida fica só neste PC, para a pessoa mandar com uma mensagem se quiser
+    let guardou = relatorio::guardar_partida(&p, &v).and_then(|()| if aceito.is_some() { relatorio::guardar(&p, &carimbo(), &v) } else { Ok(()) });
+    if let Err(x) = guardou {
+        st.registrar(format!("relatório: {x}"));
+    }
+}
+
+fn url_relatorios() -> Option<String> {
+    var_dev("VBLANK_RELATORIOS_URL").or_else(|| relatorio::URL.map(str::to_string))
+}
+
+/// Manda o que espera na fila, em segundo plano. Sem aceite ou sem serviço, nada acontece.
+fn mandar_relatorios(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        static UM_POR_VEZ: Mutex<()> = Mutex::new(());
+        let _um = UM_POR_VEZ.lock().unwrap_or_else(|e| e.into_inner());
+        let st = app.state::<App>();
+        let Some(url) = url_relatorios().filter(|_| st.estado.lock().unwrap().ajudar == Some(true)) else { return };
+        match relatorio::enviar(&relatorio::pasta(), &url, politica()) {
+            Ok(0) => {}
+            Ok(n) => st.registrar(format!("{n} relatório(s) enviado(s). Obrigado!")),
+            Err(e) => st.registrar(format!("relatório: fica para depois ({e})")),
+        }
+    });
+}
+
+#[derive(Serialize)]
+struct Ajuda {
+    /// o serviço existe: só então o convite e a chave aparecem
+    disponivel: bool,
+    resposta: Option<bool>,
+    ultimo: Option<String>,
+    /// a última partida, guardada só neste PC: o que iria junto com uma mensagem
+    partida: Option<String>,
+}
+
+#[tauri::command]
+fn ajuda(app: State<App>) -> Ajuda {
+    Ajuda { disponivel: url_relatorios().is_some(), resposta: app.estado.lock().unwrap().ajudar, ultimo: relatorio::ultimo(&relatorio::pasta()), partida: relatorio::partida(&relatorio::pasta()).and_then(|v| serde_json::to_string_pretty(&v).ok()) }
+}
+
+/// Resposta ao convite (ou a chave em Detalhes). Recusar apaga o que esperava.
+#[tauri::command]
+fn ajudar(app: AppHandle, st: State<App>, sim: bool) {
+    {
+        let mut e = st.estado.lock().unwrap();
+        e.ajudar = Some(sim);
+        if sim && !e.instalacao.as_deref().is_some_and(relatorio::id_ok) {
+            e.instalacao = Some(relatorio::sortear_id());
+        }
+    }
+    st.salvar();
+    st.registrar(if sim { "relatórios: a pessoa aceitou mandar" } else { "relatórios: desligados" });
+    if sim {
+        mandar_relatorios(&app);
+    } else {
+        relatorio::esvaziar(&relatorio::pasta());
+    }
+}
+
+/// Apaga do servidor tudo o que veio desta instalação e começa outro número.
+#[tauri::command]
+async fn ajuda_apagar(app: AppHandle) -> R<()> {
+    tauri::async_runtime::spawn_blocking(move || -> R<()> {
+        let st = app.state::<App>();
+        relatorio::esvaziar(&relatorio::pasta());
+        let id = st.estado.lock().unwrap().instalacao.clone();
+        if let (Some(url), Some(id)) = (url_relatorios(), id) {
+            relatorio::apagar_no_servidor(&url, &id, politica())?;
+        }
+        let _ = std::fs::remove_file(relatorio::pasta().join("ultimo.json"));
+        {
+            let mut e = st.estado.lock().unwrap();
+            e.instalacao = (e.ajudar == Some(true)).then(relatorio::sortear_id);
+        }
+        st.salvar();
+        st.registrar("relatórios apagados do servidor");
+        Ok(())
+    })
+    .await
+    .map_err(|e| ErroUi { codigo: "interno".into(), detalhe: e.to_string() })?
+}
+
+/// "Fale com a gente": manda a mensagem e devolve o código dela.
+#[tauri::command]
+async fn suporte_enviar(app: AppHandle, tipo: String, texto: String, junto: bool) -> R<String> {
+    tauri::async_runtime::spawn_blocking(move || -> R<String> {
+        let st = app.state::<App>();
+        let url = url_relatorios().ok_or_else(|| ErroUi { codigo: "rede".into(), detalhe: "sem serviço".into() })?;
+        let e = {
+            let mut e = st.estado.lock().unwrap();
+            if !e.instalacao.as_deref().is_some_and(relatorio::id_ok) {
+                e.instalacao = Some(relatorio::sortear_id());
+            }
+            e.clone()
+        };
+        st.salvar();
+        let raiz = raiz_de(&e);
+        let p = suporte::Pedido {
+            instalacao: e.instalacao.as_deref().unwrap_or_default(),
+            tipo: &tipo,
+            texto: &texto,
+            build: &instalacao::pasta_atual(&raiz.join("builds")).and_then(|b| b.file_name().map(|n| n.to_string_lossy().to_string())).unwrap_or_default(),
+            idioma: &e.idioma.clone().unwrap_or_else(|| idioma::do_windows().to_string()),
+            placa: &gpu().unwrap_or_default().nome,
+            partida: relatorio::partida(&relatorio::pasta()).filter(|_| junto),
+        };
+        let codigo = suporte::enviar(&p, limpador(), &url, politica())?;
+        st.registrar(format!("mensagem enviada: {codigo}"));
+        Ok(codigo)
+    })
+    .await
+    .map_err(|e| ErroUi { codigo: "interno".into(), detalhe: e.to_string() })?
+}
+
+/// As mensagens que saíram deste PC, com as respostas. Quem nunca escreveu não gera pedido nenhum.
+#[tauri::command]
+async fn suporte_respostas(app: AppHandle) -> R<Vec<suporte::Mensagem>> {
+    tauri::async_runtime::spawn_blocking(move || -> R<_> {
+        let id = app.state::<App>().estado.lock().unwrap().instalacao.clone();
+        let (Some(url), Some(id)) = (url_relatorios(), id) else { return Ok(vec![]) };
+        Ok(suporte::respostas(&id, &url, politica())?)
+    })
+    .await
+    .map_err(|e| ErroUi { codigo: "interno".into(), detalhe: e.to_string() })?
+}
+
 /// O jogo escolhe a placa sozinho. Se ele abrir em outra, e não na que a tela mostrou, a pessoa fica sabendo.
 fn conferir_placa(app: &AppHandle, log: PathBuf, esperada: String) {
     if esperada.is_empty() {
@@ -1053,6 +1257,14 @@ fn passo(app: &AppHandle, fase: &'static str, versao: Option<String>, baixado: u
     let _ = app.emit("atualizacao_passo", PassoAtualizacao { fase, versao, baixado, total });
 }
 
+static PODE_REABRIR: AtomicBool = AtomicBool::new(false);
+
+/// A despedida da tela de atualização acabou: pode fechar e reabrir.
+#[tauri::command]
+fn pode_reabrir() {
+    PODE_REABRIR.store(true, Ordering::SeqCst);
+}
+
 /// Baixa, confere, troca o exe e reabre. Devolve só se algo falhou (no sucesso o processo sai).
 fn aplicar_launcher(app: &AppHandle, m: &manifesto::Manifesto, url: &str) -> Result<(), Erro> {
     let st = app.state::<App>();
@@ -1073,8 +1285,14 @@ fn aplicar_launcher(app: &AppHandle, m: &manifesto::Manifesto, url: &str) -> Res
             }
             true
         })?;
-        passo(app, "atualizando", versao.clone(), 1, 1);
         atualizar::trocar(&exe, &novo)?;
+        // já está trocado. A tela termina de se despedir e avisa (`pode_reabrir`); se ela não responder, reabre assim mesmo
+        PODE_REABRIR.store(false, Ordering::SeqCst);
+        passo(app, "atualizando", versao.clone(), 1, 1);
+        let desde = std::time::Instant::now();
+        while !PODE_REABRIR.load(Ordering::SeqCst) && desde.elapsed().as_secs() < 25 {
+            std::thread::sleep(std::time::Duration::from_millis(40));
+        }
         st.registrar(format!("launcher atualizado para {}; reabrindo", versao.clone().unwrap_or_default()));
         let mut c = std::process::Command::new(&exe);
         c.env_remove("VBLANK_DEV_VERSAO");
@@ -1085,8 +1303,6 @@ fn aplicar_launcher(app: &AppHandle, m: &manifesto::Manifesto, url: &str) -> Res
     })();
     match r {
         Ok(()) => {
-            // dá um instante para a interface mostrar "atualizando" antes de fechar
-            std::thread::sleep(std::time::Duration::from_millis(350));
             app.exit(0);
             Ok(())
         }
@@ -1274,13 +1490,16 @@ fn main() {
                     let _ = j.set_focus();
                 }
             }
+            registrar_panico(a.handle());
             adotar_jogo_aberto(a.handle());
+            mandar_relatorios(a.handle());
             sono::ligar(a.handle());
             vigiar_atualizacoes(a.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             inicial,
+            pode_reabrir,
             placa_vista,
             guardado_visto,
             mod_menu_ligar,
@@ -1302,6 +1521,11 @@ fn main() {
             menu_visto,
             log_texto,
             log_js,
+            ajuda,
+            ajudar,
+            ajuda_apagar,
+            suporte_enviar,
+            suporte_respostas,
             abrir_comunidade,
             atualizar_launcher,
             abertura,

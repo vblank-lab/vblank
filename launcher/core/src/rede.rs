@@ -113,6 +113,28 @@ pub fn baixar_texto(url: &str, limite: u64, pol: Politica) -> Res<String> {
     Ok(s)
 }
 
+/// Manda um JSON pequeno. "recusado" = o servidor leu e não quer (4xx): tentar de novo não adianta. 429 (muitos
+/// pedidos) e 5xx são "rede": fica para a próxima.
+pub fn enviar_json(url: &str, corpo: &str, pol: Politica) -> Res<()> {
+    postar_json(url, corpo, 64 << 10, pol).map(drop)
+}
+
+/// Como `enviar_json`, e devolve o que o servidor respondeu (até `limite` bytes).
+pub fn postar_json(url: &str, corpo: &str, limite: u64, pol: Politica) -> Res<String> {
+    url_ok(url, pol)?;
+    match agente(url).post(url).set("content-type", "application/json").send_string(corpo) {
+        Ok(r) if r.status() == 204 => Ok(String::new()), // sem corpo: ler esperaria até a conexão cair
+        Ok(r) => {
+            let mut s = String::new();
+            r.into_reader().take(limite).read_to_string(&mut s).map_err(|e| Erro::novo("rede", e.to_string()))?;
+            Ok(s)
+        }
+        Err(ureq::Error::Status(c @ 400..=499, _)) if c != 429 && c != 408 => Err(Erro::novo("recusado", format!("{url}: {c}"))),
+        Err(ureq::Error::Status(c, _)) => Err(Erro::novo("rede", format!("{url}: {c}"))),
+        Err(e) => Err(erro_http(url, e)),
+    }
+}
+
 /// Baixa um arquivo para `destino`, exigindo exatamente `tamanho` bytes.
 /// Retomável: se `destino` já tem parte do arquivo, pede só o resto (`Range`); se o servidor não
 /// aceitar, recomeça do zero. Quem chama confere SHA-256 e assinatura depois, então um pedaço velho

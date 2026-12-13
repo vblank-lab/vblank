@@ -5,6 +5,7 @@
         "id": "console",
         "visivel": true,
         "escolhido": "series-s",
+        "usa": null,
         "opcoes": [
           {
             "id": "series-s",
@@ -26,6 +27,7 @@
         "id": "resolucao",
         "visivel": true,
         "escolhido": "auto",
+        "usa": null,
         "opcoes": [
           {
             "id": "auto",
@@ -89,6 +91,7 @@
         "id": "upscaler",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "fsr4",
         "opcoes": [
           {
             "id": "auto",
@@ -131,6 +134,7 @@
         "id": "qualidade",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "desempenho",
         "opcoes": [
           {
             "id": "auto",
@@ -187,6 +191,7 @@
         "id": "fps",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "30",
         "opcoes": [
           {
             "id": "auto",
@@ -236,6 +241,7 @@
         "id": "fg",
         "visivel": true,
         "escolhido": "off",
+        "usa": null,
         "opcoes": [
           {
             "id": "off",
@@ -285,6 +291,7 @@
         "id": "gerador",
         "visivel": false,
         "escolhido": "auto",
+        "usa": "fsr",
         "opcoes": [
           {
             "id": "auto",
@@ -320,6 +327,7 @@
         "id": "rt",
         "visivel": true,
         "escolhido": "on",
+        "usa": null,
         "opcoes": [
           {
             "id": "on",
@@ -341,6 +349,7 @@
         "id": "reflex",
         "visivel": false,
         "escolhido": "auto",
+        "usa": null,
         "opcoes": [
           {
             "id": "auto",
@@ -376,6 +385,7 @@
         "id": "antilag2",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "off",
         "opcoes": [
           {
             "id": "auto",
@@ -404,6 +414,7 @@
         "id": "mfg",
         "visivel": false,
         "escolhido": "off",
+        "usa": null,
         "opcoes": [
           {
             "id": "off",
@@ -446,6 +457,7 @@
         "id": "console",
         "visivel": true,
         "escolhido": "series-x",
+        "usa": null,
         "opcoes": [
           {
             "id": "series-s",
@@ -467,6 +479,7 @@
         "id": "resolucao",
         "visivel": true,
         "escolhido": "1440p",
+        "usa": null,
         "opcoes": [
           {
             "id": "auto",
@@ -530,6 +543,7 @@
         "id": "upscaler",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "fsr4",
         "opcoes": [
           {
             "id": "auto",
@@ -572,6 +586,7 @@
         "id": "qualidade",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "desempenho",
         "opcoes": [
           {
             "id": "auto",
@@ -628,6 +643,7 @@
         "id": "fps",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "30",
         "opcoes": [
           {
             "id": "auto",
@@ -677,6 +693,7 @@
         "id": "fg",
         "visivel": true,
         "escolhido": "4x",
+        "usa": null,
         "opcoes": [
           {
             "id": "off",
@@ -726,6 +743,7 @@
         "id": "gerador",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "mvfg",
         "opcoes": [
           {
             "id": "auto",
@@ -761,6 +779,7 @@
         "id": "rt",
         "visivel": true,
         "escolhido": "off",
+        "usa": null,
         "opcoes": [
           {
             "id": "on",
@@ -782,6 +801,7 @@
         "id": "reflex",
         "visivel": false,
         "escolhido": "auto",
+        "usa": null,
         "opcoes": [
           {
             "id": "auto",
@@ -817,6 +837,7 @@
         "id": "antilag2",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "off",
         "opcoes": [
           {
             "id": "auto",
@@ -845,6 +866,7 @@
         "id": "mfg",
         "visivel": false,
         "escolhido": "off",
+        "usa": null,
         "opcoes": [
           {
             "id": "off",
@@ -891,6 +913,7 @@
         "id": "console",
         "visivel": true,
         "escolhido": "series-s",
+        "usa": null,
         "opcoes": [
           {
             "id": "series-s",
@@ -912,6 +935,7 @@
         "id": "resolucao",
         "visivel": true,
         "escolhido": "auto",
+        "usa": null,
         "opcoes": [
           {
             "id": "auto",
@@ -975,6 +999,7 @@
         "id": "upscaler",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "fsr3",
         "opcoes": [
           {
             "id": "auto",
@@ -1017,6 +1042,7 @@
         "id": "qualidade",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "desempenho",
         "opcoes": [
           {
             "id": "auto",
@@ -1073,6 +1099,7 @@
         "id": "fps",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "30",
         "opcoes": [
           {
             "id": "auto",
@@ -1122,6 +1149,7 @@
         "id": "fg",
         "visivel": true,
         "escolhido": "off",
+        "usa": null,
         "opcoes": [
           {
             "id": "off",
@@ -1171,6 +1199,7 @@
         "id": "gerador",
         "visivel": false,
         "escolhido": "auto",
+        "usa": "fsr",
         "opcoes": [
           {
             "id": "auto",
@@ -1206,6 +1235,7 @@
         "id": "rt",
         "visivel": true,
         "escolhido": "on",
+        "usa": null,
         "opcoes": [
           {
             "id": "on",
@@ -1227,6 +1257,7 @@
         "id": "reflex",
         "visivel": false,
         "escolhido": "auto",
+        "usa": null,
         "opcoes": [
           {
             "id": "auto",
@@ -1262,6 +1293,7 @@
         "id": "antilag2",
         "visivel": false,
         "escolhido": "auto",
+        "usa": null,
         "opcoes": [
           {
             "id": "auto",
@@ -1290,6 +1322,7 @@
         "id": "mfg",
         "visivel": false,
         "escolhido": "off",
+        "usa": null,
         "opcoes": [
           {
             "id": "off",
@@ -1332,6 +1365,7 @@
         "id": "console",
         "visivel": true,
         "escolhido": "series-s",
+        "usa": null,
         "opcoes": [
           {
             "id": "series-s",
@@ -1353,6 +1387,7 @@
         "id": "resolucao",
         "visivel": true,
         "escolhido": "auto",
+        "usa": null,
         "opcoes": [
           {
             "id": "auto",
@@ -1416,6 +1451,7 @@
         "id": "upscaler",
         "visivel": true,
         "escolhido": "dlss",
+        "usa": "dlss",
         "opcoes": [
           {
             "id": "auto",
@@ -1458,6 +1494,7 @@
         "id": "qualidade",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "desempenho",
         "opcoes": [
           {
             "id": "auto",
@@ -1514,6 +1551,7 @@
         "id": "fps",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "30",
         "opcoes": [
           {
             "id": "auto",
@@ -1563,6 +1601,7 @@
         "id": "fg",
         "visivel": true,
         "escolhido": "5x",
+        "usa": null,
         "opcoes": [
           {
             "id": "off",
@@ -1612,6 +1651,7 @@
         "id": "gerador",
         "visivel": true,
         "escolhido": "dlss",
+        "usa": "mvfg",
         "opcoes": [
           {
             "id": "auto",
@@ -1647,6 +1687,7 @@
         "id": "rt",
         "visivel": true,
         "escolhido": "on",
+        "usa": null,
         "opcoes": [
           {
             "id": "on",
@@ -1668,6 +1709,7 @@
         "id": "reflex",
         "visivel": true,
         "escolhido": "boost",
+        "usa": "on",
         "opcoes": [
           {
             "id": "auto",
@@ -1703,6 +1745,7 @@
         "id": "antilag2",
         "visivel": false,
         "escolhido": "auto",
+        "usa": null,
         "opcoes": [
           {
             "id": "auto",
@@ -1731,6 +1774,7 @@
         "id": "mfg",
         "visivel": true,
         "escolhido": "on",
+        "usa": null,
         "opcoes": [
           {
             "id": "off",
@@ -1776,6 +1820,7 @@
         "id": "console",
         "visivel": true,
         "escolhido": "series-s",
+        "usa": null,
         "opcoes": [
           {
             "id": "series-s",
@@ -1797,6 +1842,7 @@
         "id": "resolucao",
         "visivel": true,
         "escolhido": "auto",
+        "usa": null,
         "opcoes": [
           {
             "id": "auto",
@@ -1860,6 +1906,7 @@
         "id": "upscaler",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "fsr3",
         "opcoes": [
           {
             "id": "auto",
@@ -1902,6 +1949,7 @@
         "id": "qualidade",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "desempenho",
         "opcoes": [
           {
             "id": "auto",
@@ -1958,6 +2006,7 @@
         "id": "fps",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "30",
         "opcoes": [
           {
             "id": "auto",
@@ -2007,6 +2056,7 @@
         "id": "fg",
         "visivel": true,
         "escolhido": "off",
+        "usa": null,
         "opcoes": [
           {
             "id": "off",
@@ -2056,6 +2106,7 @@
         "id": "gerador",
         "visivel": false,
         "escolhido": "auto",
+        "usa": "fsr",
         "opcoes": [
           {
             "id": "auto",
@@ -2091,6 +2142,7 @@
         "id": "rt",
         "visivel": true,
         "escolhido": "on",
+        "usa": null,
         "opcoes": [
           {
             "id": "on",
@@ -2112,6 +2164,7 @@
         "id": "reflex",
         "visivel": true,
         "escolhido": "auto",
+        "usa": "on",
         "opcoes": [
           {
             "id": "auto",
@@ -2147,6 +2200,7 @@
         "id": "antilag2",
         "visivel": false,
         "escolhido": "auto",
+        "usa": null,
         "opcoes": [
           {
             "id": "auto",
@@ -2175,6 +2229,7 @@
         "id": "mfg",
         "visivel": false,
         "escolhido": "off",
+        "usa": null,
         "opcoes": [
           {
             "id": "off",

@@ -1,0 +1,4 @@
+[
+  { "placa": "AMD Radeon RX 6600M", "processador": "Intel Xeon E5-2680 v4", "ram": 16, "fps": 27, "ram_usada": 9.2, "vram_usada": 7.1 },
+  { "placa": "NVIDIA GeForce RTX 4060 Laptop", "processador": "Intel Core i7-13620H", "ram": 64 }
+]

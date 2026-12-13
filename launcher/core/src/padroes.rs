@@ -170,6 +170,11 @@ pub struct Detectado {
     pub escolhas_voltaram: bool,
 }
 
+/// Placas de classes ainda não testadas que já passaram pelos nossos PCs (as mesmas de `ui/testados.json`).
+pub fn ja_testamos(placa: &str) -> bool {
+    placa.contains("RTX 4060 Laptop")
+}
+
 /// `vista`: a placa da última vez (`None`: primeira vez); `atual`: a placa de agora, no mesmo formato.
 pub fn detectado(hw: &Hardware, cpu: &crate::sistema::Cpu, outras: usize, vista: Option<&str>, atual: &str) -> Detectado {
     let p = padrao(hw);
@@ -178,7 +183,7 @@ pub fn detectado(hw: &Hardware, cpu: &crate::sistema::Cpu, outras: usize, vista:
         processador: cpu.nome.clone(),
         classe: p.classe,
         upscaler: p.upscaler,
-        selo_placa: p.selo.as_deref() == Some("nao_testado"),
+        selo_placa: p.selo.as_deref() == Some("nao_testado") && !ja_testamos(&hw.nome),
         selo_cpu: cpu.fabricante == "amd",
         outras,
         trocou: vista.is_some_and(|v| v != atual),
@@ -266,6 +271,8 @@ mod testes {
         assert!(d.selo_cpu && d.trocou, "Ryzen leva o selo e a placa trocada é percebida");
         let rtx = hw(crate::sistema::NVIDIA, "NVIDIA GeForce RTX 4060", false, false, true);
         assert!(detectado(&rtx, &cpu("intel"), 1, None, "10DE:2882").selo_placa, "NVIDIA leva o selo");
+        let nossa = hw(crate::sistema::NVIDIA, "NVIDIA GeForce RTX 4060 Laptop GPU", false, false, true);
+        assert!(!detectado(&nossa, &cpu("intel"), 1, None, "x").selo_placa, "a do nosso notebook de teste não leva");
         assert!(detectado(&rtx, &cpu("intel"), 1, None, "10DE:2882").outras == 1 && !detectado(&rtx, &cpu("intel"), 1, None, "x").trocou);
         assert!(detectado(&hw(INTEL, "Intel(R) Arc(TM) B580", false, false, false), &cpu("intel"), 0, None, "").selo_placa);
     }

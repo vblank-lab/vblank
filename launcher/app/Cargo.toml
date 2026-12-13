@@ -14,7 +14,7 @@ path = "src/main.rs"
 default = ["tauri/custom-protocol"]
 # Só para testes locais: aceita http://127.0.0.1 e uma chave pública extra (VBLANK_DEV_PUBKEY),
 # e permite VBLANK_DEMO / VBLANK_AUTOJOGAR. O exe de release é compilado SEM esta feature.
-dev = []
+dev = ["vblank-core/dev"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

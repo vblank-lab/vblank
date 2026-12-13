@@ -1,0 +1,78 @@
+/* O robô mecânico da vblank.lab (mascote.js). As cores são as do launcher; aqui só tinta, o movimento é do código. */
+.mascote { position: relative; width: 100%; opacity: 0; transition: opacity 220ms var(--saida); }
+.mascote.on { opacity: 1; transition-duration: 320ms; }
+.m-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.m-escuro { fill: #160C24; }
+.m-brilho { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 3; stroke-linecap: round; }
+.m-faixa { fill: #2A1840; }
+.m-moldura { fill: #F1E2DA; }
+.m-tampa { fill: #8E6CB3; }
+.m-cabo { fill: none; stroke: #2A1840; stroke-width: 7; stroke-linecap: round; }
+.m-roda { fill: #FFB870; }
+.m-roda.b { fill: #CDBBD6; }
+.m-roda.c { fill: #FF7A45; }
+.m-furo { fill: #160C24; }
+.m-parafuso { fill: #F7EEE3; }
+.m-onda { fill: none; stroke-width: 4; stroke-linejoin: round; }
+.m-onda.fundo { stroke: rgba(247, 238, 227, .16); }
+.m-onda-b.fundo { fill: rgba(255, 79, 31, .32); }
+.m-onda.cheia { stroke: var(--laranja); stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke 200ms linear; }
+.m-pct { fill: var(--creme); font: 760 30px var(--sans); text-anchor: middle; transition: opacity 160ms linear; }
+.m-certo { fill: none; stroke: var(--ok); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 64; stroke-dashoffset: 64; opacity: 0; }
+.feito .m-pct { opacity: 0; }
+.feito .m-onda.cheia { stroke: var(--ok); }
+.feito .m-certo { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 320ms var(--saida) 120ms; }
+.m-vidro { fill: rgba(255, 255, 255, .06); }
+.m-luzes circle { fill: var(--laranja); animation: m-luz 1.2s ease-in-out infinite alternate; }
+.m-luzes circle:nth-child(2) { animation-delay: -.4s; fill: var(--ouro); }
+.m-luzes circle:nth-child(3) { animation-delay: -.8s; }
+.feito .m-luzes circle { fill: var(--ok); animation: none; }
+@keyframes m-luz { from { opacity: .3; } to { opacity: 1; } }
+.m-dobra { fill: none; stroke: rgba(58, 36, 83, .42); stroke-width: 2.6; stroke-linecap: round; }
+.m-borda { fill: none; stroke: #2B1840; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
+.m-som { fill: none; stroke: rgba(40, 10, 40, .34); stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; transform: translate(-3px, 6px); }
+.m-tubo { fill: none; stroke: #F3E6DE; stroke-width: 14.5; stroke-linecap: round; stroke-linejoin: round; }
+.m-tubo.tras { stroke: #C9B2C2; }
+.m-tubo-l { fill: none; stroke: rgba(255, 255, 255, .75); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transform: translate(-1px, -3.4px); }
+.m-manga { fill: none; stroke: #7B57AB; stroke-width: 19; stroke-linecap: round; }
+.m-manga.tras { stroke: #553780; }
+.m-coto { fill: #A58CC4; stroke: #2B1840; stroke-width: 2; }
+.m-coto.tras { fill: #7F689C; }
+.m-luva { fill: #FFC27E; stroke: #2B1840; stroke-width: 2.4; }
+.m-luva-s { fill: rgba(190, 84, 34, .34); }
+.m-luva-d { fill: none; stroke: rgba(120, 48, 20, .6); stroke-width: 2.4; stroke-linecap: round; }
+.m-sombra { fill: rgba(48, 12, 46, .2); }
+.m-sombra.m-funda { fill: rgba(40, 8, 40, .34); }
+.m-aro { fill: #BFA4B8; }
+.m-pega { fill: var(--laranja); stroke: #2B1840; stroke-width: 1.6; }
+.m-luz-aco { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 2.4; stroke-linecap: round; }
+.m-cabo-b { fill: none; stroke: #2B1840; stroke-width: 12; stroke-linecap: round; }
+.m-cabo-p { fill: none; stroke: var(--laranja); stroke-width: 8.5; stroke-linecap: round; }
+.m-perna { fill: none; stroke: #E8471A; stroke-width: 22; stroke-linecap: round; }
+.m-perna.tras { stroke: #C93A10; }
+.m-bota { fill: #4A2F68; }
+.m-sola { fill: #F7EEE3; }
+.m-alca { fill: none; stroke: #E8471A; stroke-width: 9; stroke-linecap: round; }
+.m-ouro { fill: var(--ouro); }
+.m-costura { fill: rgba(255, 255, 255, .1); stroke: rgba(255, 226, 200, .6); stroke-width: 1.6; stroke-dasharray: 3.4 2.6; }
+.m-bolso { fill: none; stroke: #FFF3E6; stroke-width: 2.4; }
+.m-cinto { fill: #3A2146; }
+.m-couro { fill: #5B3560; }
+.m-acab { fill: none; stroke: #B9DCEC; stroke-width: 4; stroke-linecap: round; }
+.m-cabo-f { fill: none; stroke: #A35A34; stroke-width: 8; stroke-linecap: round; }
+.m-pescoco { fill: #9582AD; }
+.m-haste { fill: none; stroke: #B9A6CC; stroke-width: 4.5; stroke-linecap: round; }
+.m-luz { fill: var(--laranja); }
+.m-orelha { fill: #A08DB8; }
+.m-olho { fill: var(--ouro); }
+.m-olho-a { fill: none; stroke: var(--ouro); stroke-width: 6.5; stroke-linecap: round; }
+.m-boca { fill: none; stroke: var(--creme); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.m-bochecha { fill: rgba(255, 79, 31, .5); }
+.m-aba { fill: #B8300B; }
+.m-bone-o { fill: none; stroke: #FFF3E6; stroke-width: 3.2; }
+.m-metal { stroke: #2B1840; stroke-width: 2; }
+.m-faisca { fill: none; stroke: #FFD79A; stroke-width: 3.4; stroke-linecap: round; opacity: 0; }
+
+.m-balao { position: absolute; left: 51.5%; bottom: 59%; max-width: 48%; padding: .7rem 1.1rem; border-radius: 1.1rem 1.1rem 1.1rem .25rem; background: var(--creme); color: var(--noite); font-size: 1.2rem; font-weight: 660; line-height: 1.25; text-align: start; opacity: 0; transform: translateY(.4rem) scale(.94); transform-origin: 0 100%; transition: opacity 130ms var(--saida), transform 130ms var(--saida); }
+.m-balao.on { opacity: 1; transform: none; transition-duration: 260ms; }
+@media (prefers-reduced-motion: reduce) { .m-luzes circle { animation: none; } .m-balao { transform: none; } }

@@ -383,8 +383,8 @@ fn le_os_shaders_e_o_motivo_da_queda_do_processo_de_verdade() {
     assert!(f.wait().unwrap().success());
     let passos = jogar::LeitorLog::novo(jogar::arquivo_log(&raiz, true, "x")).ler();
     use jogar::PassoShaders::*;
-    assert_eq!(passos[..4], [Montando { feito: 6, total: 6, pct: None }, Montando { feito: 100, total: 3500, pct: None }, Fila { total: 4000 }, Montando { feito: 200, total: 4000, pct: None }]);
-    assert!(passos.contains(&Montando { feito: 4000, total: 4000, pct: None }));
+    assert_eq!(passos[..4], [Montando { feito: 6, total: 6, pct: None, resta: None }, Montando { feito: 100, total: 3500, pct: None, resta: None }, Fila { total: 4000 }, Montando { feito: 200, total: 4000, pct: None, resta: None }]);
+    assert!(passos.contains(&Montando { feito: 4000, total: 4000, pct: None, resta: None }));
     assert_eq!(passos.last(), Some(&Gravados));
 
     std::fs::write(raiz.join("saves/larp-falso-falhar"), "").unwrap();

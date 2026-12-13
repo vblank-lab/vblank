@@ -41,7 +41,12 @@ A primeira abertura monta os shaders e pode levar de 10 a 40 minutos, ou mais em
 - A lista de arquivos da build é assinada e conferida de novo a cada **Jogar**. Se algum arquivo mudou, ele não executa.
 - A extração do zip recusa caminhos que tentem sair da pasta, links e arquivos que inflam demais.
 - No dump, atalhos (links e junções) que apontem para fora da pasta do jogo são recusados.
-- Ele não coleta nenhum dado e não tem telemetria. As únicas coisas que guarda, em `%LOCALAPPDATA%\vblank.lab\launcher.json`, são os caminhos e as suas escolhas.
+- **Nada é enviado sem a sua permissão.** Na abertura, o launcher pergunta se você quer ajudar com relatórios. Sem o seu sim, nada sai do PC, e dá para desligar a qualquer momento em **Detalhes**.
+  - Vai: placa de vídeo, processador, memória, Windows, idioma, versões, ajustes, tempos, FPS, erros e o fim do registro do jogo, com um número sorteado para a instalação.
+  - Não vai: seu nome, nome do PC, pastas, saves, e-mail ou outros programas. O seu endereço de internet (IP) não é gravado.
+  - Os relatórios são apagados 30 dias depois, e **Detalhes** tem um botão para apagar antes. Ficam só médias por placa, sem número de instalação.
+- **Fale com a gente** manda o que você escrever, a placa de vídeo, o idioma, as versões e o número da instalação e, se você marcar, o relatório da última partida. As mensagens ficam por até 180 dias, para a resposta aparecer no launcher.
+- No PC, as suas escolhas e os caminhos ficam em `%LOCALAPPDATA%\vblank.lab\launcher.json`.
 
 ## Estrutura do repositório
 

@@ -17,9 +17,9 @@
   const gpu = pior
     ? { nome: "NVIDIA GeForce RTX 3080 Ti Laptop GPU with Max-Q Design (Microsoft Basic Render Driver)", vram_mb: 16384, driver: "32.0.15.6614", fsr4: false }
     : nvidia
-    ? { nome: "NVIDIA GeForce RTX 3060", vram_mb: 12288, driver: "32.0.15.6614", fsr4: false }
+    ? { nome: "NVIDIA GeForce RTX 4060 Laptop GPU", vram_mb: 8188, driver: "32.0.15.6614", fsr4: false }
     : { nome: "AMD Radeon RX 6600M", vram_mb: 8176, driver: "32.0.21025.1024", fsr4: true };
-  gpu.outras = tela === "duas_placas" ? 1 : 0;
+  gpu.outras = tela === "duas_placas" || q.get("duas") === "1" ? 1 : 0;
   const it = (id, estado, texto, dados) => ({ id, estado, texto, dados: dados || {} });
   const ok = (id, texto, dados) => it(id, "ok", texto, dados);
   const base = {
@@ -52,7 +52,7 @@
   const handlers = {};
   const notas = pior ? Array(6).fill("Cenas com muita chuva à noite na ponte ficam sem travadas em placas com 6 GB, e o controle DualSense volta a vibrar depois de desconectar.").join("\n") : lang === "pt-BR" ? "Controles genéricos, Switch Pro e 8BitDo funcionam.\nMenos travadas ao dirigir rápido." : "Generic, Switch Pro and 8BitDo controllers work.\nFewer hitches when driving fast.";
   const respostas = {
-    inicial: { versao: "0.3.0", idioma: lang, idiomas: [], perfil: q.get("perfil") || (String(tela).startsWith("pers") ? "personalizado" : null), raiz: "C:\\vblank.lab", autojogar: false },
+    inicial: { versao: "0.3.1", idioma: lang, idiomas: [], perfil: q.get("perfil") || (String(tela).startsWith("pers") ? "personalizado" : null), raiz: "C:\\vblank.lab", autojogar: false },
     conferir: {
       checklist: { itens, pode_jogar: pode },
       outra_placa: tela === "outra_placa" || pior ? (pior ? "AMD Radeon(TM) RX Vega 11 Processor Graphics" : "AMD Radeon(TM) 780M") : null,
@@ -64,9 +64,9 @@
       livre_gb: 412,
       jogo_aberto: ["shaders", "shaders_etapa", "shaders_continua", "shaders_custo", "shaders_driver", "shaders_cache", "primeira", "jogando"].includes(demo),
       atualizacao: tela === "aviso" ? "0.2.1" : null,
-      preparo: { leve: tela === "primeira" || demo === "primeira" ? "primeira" : tela === "continua" || demo === "shaders_continua" ? "continua" : ["driver", "placa"].includes(tela) ? tela : "" },
+      preparo: Object.fromEntries(["fiel", "leve", "personalizado"].map((p) => [p, tela === "primeira" || demo === "primeira" ? "primeira" : tela === "continua" || demo === "shaders_continua" ? "continua" : ["driver", "placa"].includes(tela) ? tela : ""])),
       detectado: {
-        placa: gpu.nome, processador: q.get("cpu") === "amd" ? "AMD Ryzen 7 5800X" : q.get("cpu") === "xeon" ? "Intel Xeon E5-2680 v4" : "Intel Core i5-12400F",
+        placa: gpu.nome, processador: q.get("cpu") === "amd" ? "AMD Ryzen 7 5800X" : q.get("cpu") === "xeon" ? "Intel Xeon E5-2680 v4" : "13th Gen Intel Core i7-13620H",
         classe: nvidia ? "rtx_20_30" : "amd_fsr4", upscaler: nvidia ? "dlss" : "fsr4", selo_placa: nvidia || q.get("gpu") === "intel", selo_cpu: q.get("cpu") === "amd",
         outras: gpu.outras, trocou: q.get("trocou") === "1" || q.get("trocou") === "2", escolhas_voltaram: q.get("trocou") === "2",
       },
@@ -92,16 +92,22 @@
     if (demo === "shaders") emitir("shaders_passo", { fase: "fila", total: 83211 }, 320);
     if (demo === "shaders") for (let i = 0; i <= 14; i++) emitir("shaders_passo", { fase: "montando", feito: 40120 + i * 900, total: 83712 }, 350 + i * 300);
     if (demo === "shaders_etapa") emitir("shaders_passo", { fase: "fila", total: 83510 }, 400);
-    if (tela === "atualizando") emitir("atualizacao_passo", { fase: "baixando", versao: "0.2.1", baixado: 3 * MB, total: 5 * MB }, 700);
+    // a abertura inteira só com &abre=1; nos testes ela é pulada para a tela aparecer logo
+    if (tela === "atualizando") {
+      for (let i = 0; i <= 10; i++) emitir("atualizacao_passo", { fase: "baixando", versao: "0.3.2", baixado: i * 0.5 * MB, total: 5 * MB }, 700 + i * 250);
+      if (q.get("abre")) emitir("atualizacao_passo", { fase: "atualizando", versao: "0.3.2" }, 3600);
+    } else if (!q.get("abre")) Abertura.pular();
     if (tela === "detalhes") setTimeout(abrirDetalhes, 1300);
+    if (q.get("rolar")) setTimeout(() => document.querySelector(q.get("rolar"))?.scrollIntoView({ block: "center" }), 2000);
+    if (tela === "controles") setTimeout(() => document.querySelector("#menuBtn").click(), 1300);
+    if (tela === "suporte") setTimeout(() => document.querySelector("#supBtn").click(), 1300);
     if (tela === "idiomas") setTimeout(abrirIdiomas, 1300);
     if (String(tela).startsWith("pers")) setTimeout(async () => { await abrirPers(); if (tela === "pers_mais") { persMais = true; desenharPers(); } if (tela === "pers_av") { avGrupos.add("look.tab.display"); avGrupos.add("look.tab.quality"); avAberto = true; await abrirAvancadas(); document.querySelector("#persAvBox").scrollIntoView({ block: "start" }); } }, 1300); // &pers=amd|amd_fg_mvfg|nvidia_com_arquivos|nvidia_sem_arquivos|intel
     if (tela === "jogo_erro") setTimeout(() => handlers.jogo_fim({ payload: -1073741819 }), 1300);
     if (tela === "parado") setTimeout(() => { vel.t = performance.now() - 6000; desenharAndamento(); }, 1700); // a conexão parou
     if (demo === "shaders_custo") setTimeout(() => {
       terminarShaders(); comecarShaders("primeira"); shaders.inicio -= 300000;
-      passoShaders({ fase: "montando", feito: 2500, total: 60619, pct: 27 });
-      shaders.amostras[0].em -= 150000; passoShaders({ fase: "montando", feito: 4100, total: 60619, pct: 41 });
+      passoShaders({ fase: "montando", feito: 4100, total: 60619, pct: 41, resta: Number(q.get("resta") ?? 407) });
     }, 900);
     if (demo === "shaders_continua") setTimeout(() => { terminarShaders(); avisoAoJogar = "continua"; comecarShaders("aquecer"); passoShaders({ fase: "fila", total: 83510 }); passoShaders({ fase: "montando", feito: 9000, total: 83510 }); }, 900);
     if (demo === "shaders_driver") setTimeout(() => { terminarShaders(); avisoAoJogar = "driver"; comecarShaders("aquecer"); passoShaders({ fase: "montando", feito: 9000, total: 60619, pct: 12 }); }, 900);
@@ -126,14 +132,30 @@
       if (r.left < -1 || r.right > innerWidth + 1) ruins.push("fora " + nome(el));
       if (!raiz && (r.top < -1 || r.bottom > innerHeight + 1)) ruins.push("fora " + nome(el));
     }
+    const chave = (raiz || document.querySelector("#janela")).textContent.match(/\{[a-z_]+\}/); if (chave) ruins.push("texto com chave sobrando " + chave[0]); // PC2, 13/12: "aperte {seta}"
     if (!raiz) { // blocos que não podem se encostar
-      const caixas = [".barra", ".recado.on", ".tela.on .alto", ".tela.on .baixo", ".pe > .estado", ".pe > .versao", ".pe > .novo", ".pe > .dicas"]
+      const caixas = [".barra", ".recado.on", ".tela.on .alto > *", ".tela.on .baixo > *", ".pe > .estado", ".pe > .versao", ".pe > .novo", ".pe > .dicas"]
         .flatMap((c) => [...document.querySelectorAll(c)]).filter((e) => e.getClientRects().length && e.textContent.trim()).map((e) => [e, e.getBoundingClientRect()]);
       caixas.forEach(([e, a], i) => caixas.slice(i + 1).forEach(([f, b]) => {
         if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) ruins.push(`encosta ${e.className} x ${f.className}`);
       }));
     }
-    const cortado = document.querySelector(".tela.on .medidas + .texto"); // só as novidades compridas podem ser cortadas
+    // a foto do PC2 (13/12): o conteúdo passava por cima do rodapé. Mede letra contra letra, na tela inteira.
+    for (const m of document.querySelectorAll(".tela.on .alto, .tela.on .baixo")) if (!raiz && m.scrollHeight > m.clientHeight + 1) ruins.push(`não cabe ${m.className} (+${m.scrollHeight - m.clientHeight}px)`);
+    const folhas = [], anda = document.createTreeWalker(raiz || document.querySelector("#janela"), NodeFilter.SHOW_TEXT);
+    while (anda.nextNode()) {
+      if (/^[a-z]+(\.[a-z0-9_]+)+$/.test(anda.currentNode.textContent.trim()) && !/^vblank\./.test(anda.currentNode.textContent.trim())) ruins.push("texto sem tradução " + anda.currentNode.textContent.trim()); // PC1, 13/12: "chk.build.feito"
+      const n = anda.currentNode, p = n.parentElement;
+      if (!n.textContent.trim() || !p.getClientRects().length || getComputedStyle(p).visibility === "hidden" || (raiz && p.closest("svg"))) continue;
+      const fx = document.createRange(); fx.selectNodeContents(n);
+      let corte = p; while (corte && getComputedStyle(corte).overflowY === "visible") corte = corte.parentElement; // o que o bloco esconde não aparece na tela
+      const lim = corte ? corte.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+      for (const c of fx.getClientRects()) { const r = { left: c.left, right: c.right, top: Math.max(c.top, lim.top), bottom: Math.min(c.bottom, lim.bottom), width: c.width, height: c.height }; if (r.width > 1 && r.bottom > r.top) folhas.push([n, r]); }
+    }
+    if (!raiz) folhas.forEach(([n, a], i) => folhas.slice(i + 1).forEach(([o, b]) => {
+      if (n !== o && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.height, b.height) * .34) ruins.push(`texto em cima de texto: ${n.textContent.trim().slice(0, 24)} x ${o.textContent.trim().slice(0, 24)}`);
+    }));
+    const cortado = document.querySelector("#andTxt"); // só as novidades compridas podem ser cortadas
     if (shaders && cortado && cortado.scrollHeight > cortado.clientHeight + 2) ruins.push("cortado " + nome(cortado));
     if (/\.\.\.|…/.test(document.body.innerText)) ruins.push("reticências");
     if (document.body.classList.contains("sem-cena")) ruins.push("sem cena");
@@ -182,7 +204,9 @@
     terminarShaders(); comecarShaders("aquecer");
     return passos.map((p) => { handlers.shaders_passo({ payload: p }); return document.querySelector("#andNum").textContent; });
   };
-  let persDemo = null, avDemo = null;
+  const supDemo = q.get("sup") === "resposta" ? [{ codigo: "VB-H4N8P", em: 1797000000, tipo: "lento", texto: "No centro da cidade o jogo cai muito. <b>Tem jeito?</b>", resposta: "Tem sim! Na versão nova o perfil Leve ficou mais rápido aí. Atualize e conte para a gente.", respondida: 1797100000 }] : [];
+  if (q.get("sup") === "resposta") localStorage.setItem("vblank.suporte", "1");
+  let persDemo = null, avDemo = null, ajudaDemo = null;
   window.VBLANK_DEMO = {
     invoke: (cmd, args) => {
       // atualizando: a abertura nunca termina (o processo real fecharia e reabriria)
@@ -215,6 +239,17 @@
         if (cmd === "personalizado_voltar") return fetch("personalizado-exemplos.json").then((r) => r.json()).then((todos) => JSON.parse(JSON.stringify((persDemo = todos[q.get("pers") || "amd"]))));
         return Promise.resolve(JSON.parse(JSON.stringify(avDemo)));
       }
+      // relatórios: ?convite=1 mostra o convite, ?convite=sim já aceito com um relatório enviado
+      if (cmd === "ajuda" || cmd === "ajudar" || cmd === "ajuda_apagar") {
+        const c = q.get("convite");
+        ajudaDemo = ajudaDemo || { disponivel: !!c, resposta: c === "sim" ? true : null, ultimo: c === "sim" ? "launcher 0.3.1, build 0.2.0\nWindows 11 Pro 26200, GeForce RTX 4060 Laptop, 8 GB\nshaders: disse 13 min, levou 13 min" : null, partida: q.get("partida") === "1" ? "{ \"build\": \"0.2.0\" }" : null };
+        if (cmd === "ajudar") ajudaDemo.resposta = args.sim;
+        if (cmd === "ajuda_apagar") ajudaDemo.ultimo = null;
+        return Promise.resolve({ ...ajudaDemo });
+      }
+      // suporte: ?sup=resposta já tem conversa; ?sup=falha não consegue mandar
+      if (cmd === "suporte_enviar") return q.get("sup") === "falha" ? Promise.reject({ codigo: "rede", detalhe: "" }) : Promise.resolve((supDemo.unshift({ codigo: "VB-7KQ2M", em: 1797170000, tipo: args.tipo, texto: args.texto, resposta: null, respondida: null }), "VB-7KQ2M"));
+      if (cmd === "suporte_respostas") return Promise.resolve([...supDemo]);
       if (cmd === "inicial") return fetch("idiomas.json").then((r) => r.json()).then((l) => ({ ...respostas.inicial, idiomas: l.map((i) => i.codigo) }));
       return Promise.resolve(cmd in respostas ? JSON.parse(JSON.stringify(respostas[cmd])) : null);
     },

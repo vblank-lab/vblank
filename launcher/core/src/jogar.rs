@@ -225,6 +225,10 @@ pub enum PassoShaders {
         total: u64,
         #[serde(skip_serializing_if = "Option::is_none")]
         pct: Option<u64>,
+        /// segundos que faltam, pela conta do próprio jogo (`eta_s`, patches 851 e 890): é o número que aparece no
+        /// quadro de dentro do jogo, então os dois dizem sempre a mesma coisa. Sem ele (ou `-1`), ainda não se sabe
+        #[serde(skip_serializing_if = "Option::is_none")]
+        resta: Option<u64>,
     },
     /// os arquivos do larp estão no disco, mas o driver perdeu o cache dele (limpo, por exemplo): ele compila
     /// tudo de novo (patch 405; sai uma vez só, e só o `cold=true` interessa)
@@ -244,7 +248,7 @@ pub fn passo_shaders(linha: &str) -> Option<PassoShaders> {
     let campo = |nome: &str| -> Option<u64> { limpa.split_whitespace().find_map(|p| p.strip_prefix(nome)?.strip_prefix('=')?.parse().ok()) };
     if limpa.contains("pipelines: being made") {
         let (feito, total) = (campo("made")?, campo("of")?);
-        (total > 0).then_some(PassoShaders::Montando { feito: feito.min(total), total, pct: campo("done_pct").filter(|p| *p <= 100) })
+        (total > 0).then_some(PassoShaders::Montando { feito: feito.min(total), total, pct: campo("done_pct").filter(|p| *p <= 100), resta: campo("eta_s") })
     } else if limpa.contains("creations in earlier runs are queued") {
         campo("queued").filter(|n| *n > 0).map(|total| PassoShaders::Fila { total })
     } else if limpa.contains("pipelines: whether the driver's own cache has") {
@@ -288,7 +292,7 @@ pub fn fim_do_log(arquivo: &Path, linhas: usize) -> Vec<String> {
 }
 
 /// Tira as cores do terminal (ESC [ ... m) que o larp escreve mesmo quando o log vai para arquivo.
-fn sem_cores(linha: &str) -> String {
+pub(crate) fn sem_cores(linha: &str) -> String {
     let mut limpa = String::with_capacity(linha.len());
     let mut it = linha.chars();
     while let Some(c) = it.next() {
@@ -492,6 +496,11 @@ pub fn iniciar_com(p: &Pedido, chaves: &Chaves, carimbo: &str, pers: Option<&Apl
         }
     }
     c.envs(&plano.env);
+    // Só na compilação de teste (nunca no exe publicado): VBLANK_DEV_ENV="CHAVE=valor;CHAVE=valor" por cima do perfil.
+    #[cfg(feature = "dev")]
+    if let Ok(x) = std::env::var("VBLANK_DEV_ENV") {
+        c.envs(x.split([';', '|']).filter_map(|p| p.split_once('=')));
+    }
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -532,14 +541,20 @@ mod testes {
         // linhas reais de um log da bancada (cores incluídas) e a do patch de progresso
         let fila = "2026-12-11T15:45:41Z  \u{1b}[32mINFO\u{1b}[0m larp_gpu::pipeline::make: pipelines: those of the title's creations in earlier runs are queued \u{1b}[3mlisted\u{1b}[0m\u{1b}[2m=\u{1b}[0m83510 \u{1b}[3mqueued\u{1b}[0m\u{1b}[2m=\u{1b}[0m83510 ms=1478";
         assert_eq!(passo_shaders(fila), Some(PassoShaders::Fila { total: 83510 }));
-        assert_eq!(passo_shaders("INFO x: pipelines: being made made=12 of=100"), Some(PassoShaders::Montando { feito: 12, total: 100, pct: None }));
+        assert_eq!(passo_shaders("INFO x: pipelines: being made made=12 of=100"), Some(PassoShaders::Montando { feito: 12, total: 100, pct: None, resta: None }));
         // os dois formatos: com e sem o custo real; valor estranho volta para a contagem
         let pct = |s: &str| match passo_shaders(&format!("INFO x: pipelines: being made made=12 of=100{s}")) {
-            Some(PassoShaders::Montando { feito: 12, total: 100, pct }) => pct,
+            Some(PassoShaders::Montando { feito: 12, total: 100, pct, .. }) => pct,
             outro => panic!("{outro:?}"),
         };
         assert_eq!((pct(" done_pct=0"), pct(" done_pct=37"), pct(" done_pct=100")), (Some(0), Some(37), Some(100)));
         assert_eq!((pct(" done_pct=101"), pct(" done_pct=-1"), pct(" done_pct=4.5"), pct(" done_pct="), pct("")), (None, None, None, None, None));
+        // o tempo que falta é o do jogo; -1 quer dizer "ainda não sei"
+        let resta = |s: &str| match passo_shaders(&format!("INFO x: pipelines: being made made=12 of=100 done_pct=4{s}")) {
+            Some(PassoShaders::Montando { resta, .. }) => resta,
+            outro => panic!("{outro:?}"),
+        };
+        assert_eq!((resta(" eta_s=241"), resta(" eta_s=-1"), resta("")), (Some(241), None, None));
         assert_eq!(passo_shaders("INFO x: pipelines: the world waits for its own made=1 of=9 done_pct=11"), None);
         assert_eq!(passo_shaders("INFO x: pipelines: being made made=0 of=0"), None);
         // patch 405, com as cores do tracing e os campos na ordem de `make/cold.rs`
@@ -550,10 +565,10 @@ mod testes {
         // linhas do log da V124l no PC1: a contagem começa antes de a lista estar toda lida
         let l = |made: u64, of: u64| format!("\x1b[2m2026-12-12T05:45:58.309470Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[2mlarp_gpu::pipeline::make\x1b[0m\x1b[2m:\x1b[0m pipelines: being made \x1b[3mmade\x1b[0m\x1b[2m=\x1b[0m{made} \x1b[3mof\x1b[0m\x1b[2m=\x1b[0m{of}");
         for (made, of) in [(6, 6), (11929, 73461), (12004, 83712)] {
-            assert_eq!(passo_shaders(&l(made, of)), Some(PassoShaders::Montando { feito: made, total: of, pct: None }));
+            assert_eq!(passo_shaders(&l(made, of)), Some(PassoShaders::Montando { feito: made, total: of, pct: None, resta: None }));
         }
         assert_eq!(passo_shaders("INFO larp_gpu::pipeline::make: pipelines: graphics pipeline residency keep_graphics_pipelines=false"), None);
-        assert_eq!(passo_shaders(real), Some(PassoShaders::Montando { feito: 41755, total: 83509, pct: None }));
+        assert_eq!(passo_shaders(real), Some(PassoShaders::Montando { feito: 41755, total: 83509, pct: None, resta: None }));
         assert_eq!(passo_shaders("INFO x: pipelines: every queued one is made, the title gets its input made=83664"), Some(PassoShaders::Montados));
         assert_eq!(passo_shaders("INFO x: pipelines: preload done, leaving made=1"), Some(PassoShaders::Gravados));
         assert_eq!(passo_shaders("INFO x: pipelines: graphics pipeline residency keep=false"), None);
@@ -562,11 +577,11 @@ mod testes {
         let f = std::env::temp_dir().join(format!("vbl-log-{}.log", std::process::id()));
         std::fs::write(&f, "ruido\nx pipelines: being made made=1 of=4\nx pipelines: being ma").unwrap();
         let mut l = LeitorLog::novo(f.clone());
-        assert_eq!(l.ler(), vec![PassoShaders::Montando { feito: 1, total: 4, pct: None }]);
+        assert_eq!(l.ler(), vec![PassoShaders::Montando { feito: 1, total: 4, pct: None, resta: None }]);
         assert!(l.ler().is_empty());
         let mut a = std::fs::OpenOptions::new().append(true).open(&f).unwrap();
         std::io::Write::write_all(&mut a, b"de made=3 of=4\n").unwrap();
-        assert_eq!(l.ler(), vec![PassoShaders::Montando { feito: 3, total: 4, pct: None }]);
+        assert_eq!(l.ler(), vec![PassoShaders::Montando { feito: 3, total: 4, pct: None, resta: None }]);
         std::fs::remove_file(&f).unwrap();
     }
 

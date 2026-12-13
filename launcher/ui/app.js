@@ -40,9 +40,12 @@ async function usarIdioma(l) {
   document.querySelectorAll("[data-t-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.tAria)));
   $("#idiomaNome").textContent = NOMES[l] || l;
   desenharFaq();
+  desenharAjuda();
   desenharSom();
   desenharDicas();
   desenharDicaMenu();
+  Controles.desenhar();
+  Suporte.desenhar();
   Apresenta.idioma();
   if (conf) desenhar();
 }
@@ -95,7 +98,9 @@ function desenharSom() {
 // ---------------------------------------------------------------- comandos e recados
 async function chamar(cmd, args) {
   try {
-    return await api.invoke(cmd, args);
+    const r = await api.invoke(cmd, args);
+    if ($("#estadoLinha").classList.contains("erro") && $("#estadoBtn").hidden) recado("");
+    return r;
   } catch (e) {
     const c = (e && e.codigo) || "generico", k = `erro.${c}`, tem = t(k) !== k;
     recado(t(tem ? k : "erro.generico"), true, !tem || c === "generico" || c === "iniciar");
@@ -112,7 +117,7 @@ function recado(txt, erro, comRegistro, fixo) {
   el.classList.toggle("on", !!txt);
   el.classList.toggle("erro", !!erro);
   if (!fixo) el.classList.remove("conta");
-  if (txt && !comRegistro && fixo !== "sempre") tRecado = setTimeout(() => el.classList.remove("on"), fixo ? 60000 : erro ? 12000 : 6000);
+  if (txt && !comRegistro && fixo !== "sempre") tRecado = setTimeout(() => el.classList.remove("on"), fixo ? 60000 : erro ? 60000 : 6000); // o erro diz o que fazer: fica até a próxima ação
 }
 
 const item = (id) => conf.checklist.itens.find((i) => i.id === id);
@@ -212,10 +217,9 @@ function desenhar() {
   if (tela === "andamento") desenharAndamento();
   // antes de começar: a primeira vez demora, e quem fechou no meio não perdeu nada
   const pr = (conf.preparo || {})[perfil];
-  $("#prontoTxt").textContent = pr === "primeira" ? `${t("primeira.tit")}\n${junta("primeira.duas")}` : pr === "continua" ? `${t("continua.tit")}\n${junta("continua.txt", "primeira.mundo")}` : MOTIVOS[pr] ? `${t(MOTIVOS[pr])}\n${junta("refazer.tempo", "primeira.mundo")}` : "";
+  $("#prontoTxt").textContent = pr === "primeira" ? `${t("primeira.tit")}\n${t("primeira.tempo")}` : pr === "continua" ? `${t("continua.tit")}\n${t("continua.txt")}` : MOTIVOS[pr] ? `${t(MOTIVOS[pr])}\n${t("refazer.tempo")}` : ""; // aqui só o resumo: a explicação inteira aparece durante a espera
   const outra = conf.outra_placa ? t("placa.outra", { nome: conf.outra_placa }) : "";
-  // com uma placa só não há o que escolher, e o nome fica em Detalhes
-  $("#prontoPlaca").textContent = outra || (conf.gpu && conf.gpu.outras ? t("placa.usada", { nome: conf.gpu.nome }) : "");
+  desenharMaquina(outra);
   desenharDetectado();
   if (tela === "jogando") {
     $("#jogPlaca").textContent = outra;
@@ -230,14 +234,15 @@ function desenhar() {
     document.querySelectorAll(".tela").forEach((s) => { const on = s.dataset.id === tela; s.classList.toggle("on", on); s.inert = !on; });
   }
   passoAtual = passo ? passo.id : "";
+  Controles.espera(tela === "andamento" && !!(shaders || progresso));
   desenharCena(passo);
   desenharPe(passo);
   desenharDetalhes();
   desenharAviso();
   desenharMenuMods();
   viverCena();
-  if (mudou && !painelAberto()) focarTela();
-  if (ini.autojogar && tela === "pronto" && !jaAutojogou) { jaAutojogou = true; setTimeout(() => $("#jogar").click(), 400); }
+  if (mudou && !painelAberto() && !Abertura.ativa) focarTela();
+  if (ini.autojogar && tela === "pronto" && !jaAutojogou && !Abertura.ativa) { jaAutojogou = true; setTimeout(() => $("#jogar").click(), 400); }
 }
 
 function focarTela() {
@@ -248,7 +253,8 @@ function focarTela() {
 
 function desenharPasso(p) {
   $("#passoTit").textContent = t(p.tit);
-  $("#passoTxt").textContent = t(p.txt || p.item.texto, { raiz: conf.raiz, dump: conf.dump, ...p.item.dados });
+  const diz = t(p.txt || p.item.texto, { raiz: conf.raiz, dump: conf.dump, ...p.item.dados });
+  $("#passoTxt").textContent = p.id === "pasta" && !diz.includes(conf.raiz) ? `${diz}\n\u2066${conf.raiz}\u2069` : diz; // onde a pasta vai nascer
   const box = $("#passoAcoes"), chave = `${p.id}|${document.documentElement.lang}`;
   if (box.dataset.chave === chave) return; // não recria: o foco não se perde
   const tinhaFoco = box.contains(document.activeElement);
@@ -258,38 +264,46 @@ function desenharPasso(p) {
 }
 
 // "Detectamos: <placa> · <processador>. Já deixamos o melhor para o seu PC." + selos de "ainda não testado" + aviso de placa trocada
+const nomeCpu = (d) => (d.processador || "").replace(/^\d+(st|nd|rd|th) Gen /, ""); // "13th Gen Intel Core i7" → "Intel Core i7"
 function textoDetectado() {
   const d = conf && conf.detectado;
   if (!d) return "";
   if (!d.placa) return t("det.linha_sem_placa");
-  return d.processador ? t("det.linha", { placa: d.placa, cpu: d.processador }) : t("det.linha_sem_cpu", { placa: d.placa });
+  return d.processador ? t("det.linha", { placa: d.placa, cpu: nomeCpu(d) }) : t("det.linha_sem_cpu", { placa: d.placa });
+}
+// uma linha só com a placa e o processador; o resto (não testado, outra placa no PC, teclas do jogo) mora em Detalhes
+function desenharMaquina(outra) {
+  const d = conf.detectado, el = $("#maquina");
+  const nomes = d && d.placa ? [d.placa, nomeCpu(d)].filter(Boolean).join(" · ") : "";
+  el.textContent = outra || (d && !d.placa ? t("det.linha_sem_placa") : nomes || (conf.gpu ? conf.gpu.nome : ""));
+  el.classList.toggle("aviso", !!outra);
+}
+function mostrarRecado(el, on) {
+  if (!on && el.contains(document.activeElement)) focarTela(); // o botão some: o foco não pode ficar nele
+  el.classList.toggle("on", on);
+  el.inert = !on;
 }
 function desenharDetectado() {
   const d = conf && conf.detectado;
-  // com o texto comprido do preparo no alto, o bloco de "Detectamos" desce para baixo do seletor (nunca encosta na barra)
-  const meta = document.querySelector(".meta"), longo = !!(conf && conf.preparo && conf.preparo[perfil]);
-  const alvo = document.querySelector(longo ? '[data-id="pronto"] .baixo' : '[data-id="pronto"] .alto');
-  if (meta && alvo && meta.parentElement !== alvo) alvo.append(meta);
-  $("#detectado").textContent = textoDetectado();
   const nt = d ? (d.selo_placa && d.selo_cpu ? t("det.selo.ambos") : d.selo_placa ? t("det.selo.placa") : d.selo_cpu ? t("det.selo.cpu") : "") : "";
   const selos = d ? [nt, d.outras > 0 && t("det.outras")].filter(Boolean) : [];
-  $("#detSelos").textContent = selos.join(" "); $("#detSelos").hidden = !selos.length;
-  const troca = d && d.trocou && !placaAvisada;
-  $("#detAviso").hidden = !troca;
+  $("#infoSelos").textContent = selos.join(" "); $("#infoSelos").hidden = !selos.length;
+  const troca = !!(d && d.trocou && !placaAvisada);
+  mostrarRecado($("#detAviso"), troca);
   if (troca) $("#detAvisoTxt").textContent = t(d.escolhas_voltaram ? "det.trocou_voltou" : "det.trocou");
   else if (d && !d.trocou && !placaGravada) { placaGravada = true; api.invoke("placa_vista"); } // primeira vez: guarda a placa de agora
   if ($("#persDetectado")) $("#persDetectado").textContent = textoDetectado();
-  $("#guardadoAviso").hidden = !(conf && conf.guardado) || guardadoVisto || !$("#detAviso").hidden; // um aviso por vez
+  mostrarRecado($("#guardadoAviso"), !!(conf && conf.guardado) && !guardadoVisto && !troca); // um aviso por vez
 }
 function desenharQualidade() {
   const box = $("#qualidade");
-  if (!box.childElementCount) {
+  if (!box.querySelector(".opcao")) {
     LIBERADOS.forEach((id) => {
       const o = document.createElement("span");
       o.className = "opcao";
       o.setAttribute("role", "radio");
       o.dataset.id = id;
-      o.append(document.createElement("span"));
+      o.append(document.createElement("span"), document.createElement("small"));
       o.addEventListener("click", () => escolher(id));
       box.append(o);
     });
@@ -297,9 +311,22 @@ function desenharQualidade() {
   box.querySelectorAll(".opcao").forEach((o) => {
     o.setAttribute("aria-checked", String(o.dataset.id === perfil));
     o.firstElementChild.textContent = t(`qual.${o.dataset.id}.nome`);
+    o.lastElementChild.textContent = conf && conf.recomendado === o.dataset.id ? t("qual.recomendado") : "";
   });
-  $("#qualDesc").textContent = t(`qual.${perfil}.desc`);
+  const desc = $("#qualDesc"), frase = t(`qual.${perfil}.desc`);
+  if (desc.textContent !== frase) {
+    desc.textContent = frase;
+    if (telaAtual === "pronto") desc.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+  }
   $("#persBtn").hidden = perfil !== "personalizado";
+  porMarcador();
+}
+// um traço só, que desliza até a qualidade escolhida (anda com transform; mede a palavra, que muda com o idioma)
+function porMarcador() {
+  const o = $('#qualidade .opcao[aria-checked="true"]'), m = $("#marcador");
+  if (!o || !o.offsetWidth) return;
+  m.style.transform = `translate(${o.offsetLeft}px, ${o.offsetTop + o.offsetHeight}px) scaleX(${o.offsetWidth / 100})`;
+  if (!m.classList.contains("on")) requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add("on"))); // a primeira posição não desliza
 }
 function escolher(id) {
   if (id === perfil) return;
@@ -324,8 +351,7 @@ function desenharAndamento() {
     if (p.fase === "montando" && shaders.custo) {
       if (shaders.pct > 0) pct = shaders.pct; // nos primeiros segundos a lista ainda está chegando
       else a = t("shaders.abrindo");
-      const min = faltaShaders();
-      if (min) c = t("tempo.restante", { tempo: `~${min.toLocaleString(document.documentElement.lang, { style: "unit", unit: "minute", unitDisplay: "short" })}` });
+      c = restaShaders(p.resta);
     } else if (p.fase === "montando") {
       pct = shaders.pct;
       a = t("shaders.contagem", { feito: num(p.feito), total: num(p.total) });
@@ -334,7 +360,6 @@ function desenharAndamento() {
       else if (p.fase === "montados" || p.fase === "gravados") { a = t("shaders.gravando"); pct = p.fase === "gravados" ? 100 : 99; } // o fim de verdade é "preload done"
       else if (shaders.tipo === "aquecer") a = t("shaders.abrindo");
     }
-    // só o tempo já passado: o ritmo vai de 60 a 10.000 por segundo, e qualquer previsão seria chute
     b = t("shaders.tempo", { tempo: fmtTempo((performance.now() - shaders.inicio) / 1000) });
   } else {
     const p = progresso || { fase: "conferindo" };
@@ -351,11 +376,15 @@ function desenharAndamento() {
       }
       const nov = conf.build_nova;
       txt = nov && nov.notas ? nov.notas : "";
+    } else if (p.fase === "feito") {
+      tit = t("instalando.titulo"); pct = 100; a = t("chk.build.pronto");
     } else {
       tit = t(p.fase === "conferindo" && !progresso ? "estado.conferindo" : "instalando.titulo");
       a = p.fase === "conferindo" && progresso ? t("chk.build.conferindo") : "";
     }
   }
+  if (shaders) Ajudante.sair();
+  else if (progresso && telaAtual === "andamento" && !Abertura.ativa) { Ajudante.entrar(); Ajudante.progresso(pct ?? (progresso.fase === "baixando" ? 0 : 99)); }
   if (pct !== null) n = `${pct}%`;
   $("#andNum").textContent = n;
   $("#andTit").textContent = tit;
@@ -370,6 +399,7 @@ function desenharAndamento() {
 
 // a cena acompanha: noite quando falta algo, o sol sobe com o progresso, pôr do sol quando está pronto
 function desenharCena(passo) {
+  if (document.body.classList.contains("abrindo") && !Abertura.nascendo) return Cena.mostrar(0.06, null);
   if (telaAtual === "pronto") return Cena.mostrar(1, null);
   if (telaAtual === "jogando") return Cena.mostrar(0.3, null);
   if (telaAtual === "passo") return Cena.mostrar(passo && (passo.id === "gpu" || passo.id.startsWith("build")) ? 0.12 : 0.34, null);
@@ -387,12 +417,12 @@ function desenharPe(passo) {
   const avisos = conf.checklist.itens.filter((i) => i.estado === "aviso" && !SEM_ALARDE.includes(i.id)).length;
   let e = "", s = t("detalhes");
   if (telaAtual === "pronto") { e = avisos ? "aviso" : "ok"; s = t(avisos ? "estado.avisos" : "estado.pronto"); }
-  else if (passo && progresso) { e = "anda"; s = t("estado.baixando", { pct: progresso.pct || 0 }); }
+  else if (passo && progresso) { e = "anda"; s = progresso.fase === "baixando" ? t("estado.baixando", { pct: progresso.pct || 0 }) : t("instalando.titulo"); }
   est.dataset.e = e;
   txt.textContent = s;
   const b = item("build");
-  $("#versao").textContent = telaAtual === "pronto" && b.dados.versao ? t("build.versao", b.dados) : "";
   const nov = conf.build_nova, tem = !!(nov && nov.notas);
+  $("#versao").textContent = telaAtual === "pronto" && b.dados.versao && !tem ? t("build.versao", b.dados) : ""; // "O que mudou na X" já diz a versão
   const btn = $("#novidadesBtn");
   btn.hidden = !(tem && telaAtual === "pronto");
   if (tem) {
@@ -418,7 +448,7 @@ function desenharDetalhes() {
   const dados = ORDEM.map(item).filter(Boolean).map((it) => {
     let { estado, texto } = it;
     const d = { ...ctx, ...it.dados };
-    if (it.id === "build" && progresso && estado !== "ok") { estado = "pendente"; texto = progresso.fase === "baixando" ? "chk.build.baixando" : `chk.build.${progresso.fase}`; d.pct = progresso.pct; }
+    if (it.id === "build" && progresso && estado !== "ok") { const f = progresso.fase === "feito" ? "pronto" : progresso.fase; estado = f === "pronto" ? "ok" : "pendente"; texto = `chk.build.${f}`; d.pct = progresso.pct; }
     const acoes = [];
     if (it.id === "dump") {
       acoes.push([estado === "ok" ? "acao.escolher_outra" : "acao.escolher_pasta", () => chamar("escolher_dump")]);
@@ -449,7 +479,30 @@ function desenharDetalhes() {
   $("#infoGpu").textContent = g ? t("avancado.gpu", { nome: g.nome, driver: g.driver || "?", vram: Math.round(g.vram_mb / 1024) }) : "";
   $("#infoPastas").textContent = conf.raiz;
 }
+// Os PCs em que nós testamos e o que cada um mostrou: ui/testados.json, o mesmo arquivo que o site usa.
+let testados = null;
+async function desenharTestados() {
+  if (!testados) testados = await (await fetch("testados.json")).json();
+  $("#testados").replaceChildren(...testados.map((pc) => {
+    const li = document.createElement("li"), b = document.createElement("b"), p = document.createElement("p");
+    b.textContent = pc.placa; p.textContent = `${pc.processador} · ${num(pc.ram)} GB RAM`;
+    li.append(b, p);
+    if (pc.fps) {
+      const dl = document.createElement("dl");
+      for (const [nome, valor] of [["FPS", num(pc.fps)], ["RAM", `${num(pc.ram_usada, 1)} GB`], ["VRAM", `${num(pc.vram_usada, 1)} GB`]]) {
+        const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+        const v = document.createElement("bdi"); v.dir = "ltr"; v.textContent = valor; // "10,5 GB" não vira "GB 10,5" em árabe
+        dt.textContent = nome; dd.append(v); d.append(dt, dd); dl.append(d);
+      }
+      li.append(dl);
+    }
+    return li;
+  }));
+  $("#testadosNota").textContent = t("sobre.nota", { leve: t("qual.leve.nome") });
+  $("#testadosNota").hidden = !testados.some((pc) => pc.fps);
+}
 function desenharFaq() {
+  desenharTestados();
   const box = $("#faq"), abertos = [...box.querySelectorAll("details")].map((d) => d.open);
   box.replaceChildren(...Array.from({ length: 10 }, (_, i) => {
     const d = document.createElement("details"), s = document.createElement("summary"), p = document.createElement("p");
@@ -469,24 +522,25 @@ function desenharAviso() {
   $("#avisoTxt").textContent = t("atualizacao", { versao: conf.atualizacao }) + (conf.jogo_aberto ? ` (${t("atualizacao.espera_jogo")})` : "");
   b.textContent = t("acao.reiniciar");
   b.onclick = async () => {
-    b.disabled = true;
-    $("#splash").classList.remove("some");
-    passoAbertura({ fase: "procurando" });
-    try { await chamar("atualizar_launcher"); } catch (_) {}
-    $("#splash").classList.add("some"); // no sucesso o processo já fechou e reabriu
-    b.disabled = false;
+    b.disabled = true; b.setAttribute("aria-busy", "true");
+    try { await chamar("atualizar_launcher"); } catch (_) {} // no sucesso o processo fecha e reabre; quem mostra é o robô
+    await fecharCortina();
+    b.disabled = false; b.removeAttribute("aria-busy");
   };
 }
 
-function passoAbertura(p) {
-  const txt = $("#splashTxt"), barra = $("#splashBarra");
-  const pct = p.total ? Math.floor((p.baixado * 100) / p.total) : 0;
-  const k = { procurando: "abertura.procurando", baixando: "abertura.baixando", atualizando: "abertura.atualizando" }[p.fase];
-  if (k) txt.textContent = t(k, { versao: p.versao || "", pct });
-  txt.classList.toggle("on", !!k);
-  barra.classList.toggle("on", !!k);
-  barra.classList.toggle("indef", !!k && p.fase !== "baixando"); // sem fase não anima: escondida, ela ainda acordaria a tela
-  barra.firstElementChild.style.transform = p.fase === "baixando" ? `scaleX(${pct / 100})` : "";
+// atualização pedida com o launcher já aberto: a cortina da abertura volta, com o robô
+let cortina = null;
+function passoLauncher(p) {
+  if (!["baixando", "atualizando"].includes(p.fase)) return;
+  if (!Abertura.ativa && !cortina) { cortina = Abertura.cortina(); $("#janela").inert = true; }
+  Abertura.passo(p);
+}
+async function fecharCortina() {
+  if (!cortina) return;
+  await Abertura.falhar();
+  cortina.remove(); cortina = null;
+  $("#janela").inert = false; focarTela();
 }
 
 // ---------------------------------------------------------------- shaders
@@ -494,7 +548,7 @@ let tShaders = null, avisoAoJogar = "";
 function comecarShaders(tipo) {
   if (shaders) return;
   if (tipo !== "aquecer") jogoPrimeira = true;
-  shaders = { tipo, aviso: avisoAoJogar, passo: null, inicio: performance.now(), total: 0, pct: 0, custo: false, amostras: [] };
+  shaders = { tipo, aviso: avisoAoJogar, passo: null, inicio: performance.now(), total: 0, pct: 0, custo: false };
   clearInterval(tShaders);
   tShaders = setInterval(() => {
     // primeira vez de todas: se a build não contar nada no log, não fica aqui para sempre
@@ -520,9 +574,6 @@ function passoShaders(p) {
     // a build diz quanto já foi pelo custo real (patch 404): vale mais que a contagem
     shaders.custo = true;
     shaders.pct = Math.max(shaders.pct, Math.min(99, p.pct));
-    const agora = performance.now(), a = shaders.amostras;
-    if (!a.length || a[a.length - 1].pct !== shaders.pct) a.push({ em: agora, pct: shaders.pct });
-    while (a.length > 2 && agora - a[1].em > 180000) a.shift(); // ritmo dos últimos 3 minutos
   } else if (shaders.custo && (p.fase === "montando" || p.fase === "fila")) return;
   else if (p.fase === "montando") {
     // enquanto a lista é lida o total ainda cresce (6, depois 73.461, depois 83.712): "6 de 6" não é 100%.
@@ -539,11 +590,17 @@ function passoShaders(p) {
   if (shaders.tipo !== "aquecer" && p.fase === "montados") return terminarShaders();
   if (conf) desenhar();
 }
-// minutos que faltam, pelo ritmo recente; null enquanto não dá para dizer (o número é arredondado, sem contagem regressiva)
-function faltaShaders() {
-  const a = shaders.amostras, i = a[0], f = a[a.length - 1];
-  if (!i || f.pct - i.pct < 3 || f.em - i.em < 45000) return null;
-  return Math.max(1, Math.round((100 - f.pct) * (f.em - i.em) / (f.pct - i.pct) / 60000));
+// O tempo que falta, com o número e o arredondamento do quadro de dentro do jogo (pipeline/make/eta.rs, Label::of):
+// de 5 em 5 segundos até um minuto e meio, depois minutos, depois horas. Os dois têm de dizer a mesma coisa.
+function restaShaders(s) {
+  if (s == null) return "";
+  if (s <= 8) return t("shaders.quase");
+  const u = (n, unit) => n.toLocaleString(document.documentElement.lang, { style: "unit", unit, unitDisplay: "short" });
+  let tempo;
+  if (s < 95) tempo = u(Math.max(10, Math.round(s / 5) * 5), "second");
+  else if (s < 5400) tempo = u(Math.max(2, Math.round(s / 60)), "minute");
+  else { const m = Math.round(s / 300) * 5; tempo = `${u(Math.floor(m / 60), "hour")} ${u(m % 60, "minute")}`; }
+  return t("tempo.restante", { tempo: `~${tempo}` });
 }
 function terminarShaders() {
   clearInterval(tShaders);
@@ -585,6 +642,7 @@ function fecharPainel() {
   document.body.classList.remove("painel-aberto");
   if (focoAntes && focoAntes.isConnected && focoAntes.offsetParent !== null && !focoAntes.closest("[inert]")) focoAntes.focus({ preventScroll: true });
   else focarTela();
+  desenharMenuMods();
 }
 function abrirDetalhes(secao) {
   $("#detCorpo").scrollTop = 0;
@@ -610,6 +668,43 @@ function abrirIdiomas() {
     return b;
   }));
   abrirPainel($("#painelIdioma"), grade.querySelector('[aria-current="true"]') || grade.firstElementChild);
+}
+
+// ---------------------------------------------------------------- relatórios (só com o aceite da pessoa)
+let ajuda = { disponivel: false, resposta: null, ultimo: null, partida: null };
+async function lerAjuda() {
+  try { ajuda = await api.invoke("ajuda"); } catch (_) {}
+  desenharAjuda();
+}
+function desenharAjuda() {
+  const on = ajuda.resposta === true, b = $("#ajudaBtn");
+  $("#ajudaBox").hidden = !ajuda.disponivel;
+  b.textContent = t(on ? "ajuda.ligado" : "ajuda.desligado");
+  b.setAttribute("aria-checked", String(on));
+  $("#ajudaVer").hidden = !ajuda.ultimo;
+  $("#ajudaUltimo").textContent = ajuda.ultimo || "";
+  Suporte.desenhar();
+  if (!ajuda.ultimo) { $("#ajudaUltimo").hidden = true; $("#ajudaVer").setAttribute("aria-expanded", "false"); }
+}
+async function responderAjuda(sim) {
+  await chamar("ajudar", { sim });
+  await lerAjuda();
+}
+// aparece a cada abertura até a pessoa aceitar ou pedir para não ver mais; nunca por cima de outra coisa
+async function convidar() {
+  await lerAjuda();
+  if (ajuda.disponivel && ajuda.resposta === null && !painel && telaAtual === "pronto" && !Apresenta.aberta) abrirPainel($("#convite"), $("#ajudaSim"));
+}
+function ligarAjuda() {
+  $("#ajudaSim").addEventListener("click", () => { fecharPainel(); responderAjuda(true); });
+  $("#ajudaDepois").addEventListener("click", () => fecharPainel());
+  $("#ajudaNunca").addEventListener("click", () => { fecharPainel(); responderAjuda(false); });
+  $("#ajudaBtn").addEventListener("click", () => { bip("ok"); responderAjuda(ajuda.resposta !== true); });
+  $("#ajudaVer").addEventListener("click", () => { const l = $("#ajudaUltimo"); l.hidden = !l.hidden; $("#ajudaVer").setAttribute("aria-expanded", String(!l.hidden)); if (!l.hidden) l.scrollIntoView({ block: "nearest" }); });
+  $("#ajudaApagar").addEventListener("click", async () => {
+    const b = $("#ajudaApagar"); b.disabled = true;
+    try { await chamar("ajuda_apagar"); await lerAjuda(); b.textContent = t("ajuda.apagado"); clearTimeout(b.volta); b.volta = setTimeout(() => { b.textContent = t("ajuda.apagar"); }, 2500); } catch (_) {} finally { b.disabled = false; }
+  });
 }
 
 // ---------------------------------------------------------------- Personalizado
@@ -645,7 +740,7 @@ function linhaPers(l) {
   desc.className = "pers-desc"; desc.textContent = t(`pers.${l.id}.desc`);
   grupo.className = "pers-opcoes"; grupo.setAttribute("role", "radiogroup"); grupo.setAttribute("aria-label", nome.textContent);
   motivo.className = "pers-motivo"; motivo.setAttribute("aria-live", "polite");
-  const primeiroApagado = l.opcoes.find((o) => !o.ok);
+  const primeiroApagado = l.opcoes.find((o) => !o.ok), autoRec = l.opcoes.some((o) => o.id === "auto" && o.recomendado); // com o Automático recomendado, um selo só
   const resumo = () => { motivo.textContent = primeiroApagado ? `${nomeOpcao(l.id, primeiroApagado.id)}: ${t(primeiroApagado.motivo)}` : ""; };
   resumo();
   for (const o of l.opcoes) {
@@ -658,7 +753,11 @@ function linhaPers(l) {
     const txt = document.createElement("span");
     txt.textContent = nomeOpcao(l.id, o.id);
     b.append(txt);
-    if (o.recomendado) { const r = document.createElement("i"); r.className = "pers-tag"; r.textContent = t("pers.recomendado"); b.append(r); }
+    if (o.recomendado && (o.id === "auto" || !autoRec)) { const r = document.createElement("i"); r.className = "pers-tag"; r.textContent = t("pers.recomendado"); b.append(r); }
+    if (l.usa && o.id === l.usa && o.id !== "auto") { // o que o Automático usa neste PC: etiqueta sempre, e contorno quando ele é o escolhido
+      const a = document.createElement("i"); a.className = "pers-tag auto"; a.textContent = t("pers.op.auto"); b.append(a);
+      b.classList.toggle("em-uso", l.escolhido === "auto");
+    }
     if (o.selo) { const s = document.createElement("i"); s.className = "pers-tag teste"; s.textContent = t("pers.selo.teste"); b.append(s); }
     const dizer = () => { motivo.textContent = o.ok ? (primeiroApagado ? `${nomeOpcao(l.id, primeiroApagado.id)}: ${t(primeiroApagado.motivo)}` : "") : `${nomeOpcao(l.id, o.id)}: ${t(o.motivo)}`; };
     b.addEventListener("focus", dizer);
@@ -811,7 +910,7 @@ function focaveis() {
 }
 function mover(dir) {
   const lista = focaveis(), atual = document.activeElement;
-  if (Apresenta.naZona(atual)) { if (dir === "esq" || dir === "dir") $("#aprProx").focus({ preventScroll: true }); return; } // cima e baixo são do treino
+  if (Apresenta.naZona(atual)) { const frente = document.documentElement.dir === "rtl" ? "esq" : "dir"; if (dir === frente) $("#aprProx").click(); else if (dir === "esq" || dir === "dir") $("#aprVoltar").click(); return; } // a tela diz "para seguir, aperte →"; cima e baixo são do treino
   if (!lista.includes(atual)) { painel ? lista[0]?.focus() : focarTela(); return; }
   const horizontal = dir === "esq" || dir === "dir";
   // na tela de início, esquerda e direita trocam a qualidade, com o foco nela ou no Jogar
@@ -865,6 +964,7 @@ function usarEntrada(e) {
   document.body.dataset.entrada = e;
   desenharDicas();
   desenharDicaMenu();
+  Controles.desenhar();
   if (contaNaTela) { $("#estadoMsg").textContent = textoConta(); $("#contaPrep").textContent = textoConta(); } // o aviso da conta acompanha o aparelho em uso
 }
 const GLIFOS = {
@@ -879,26 +979,26 @@ function desenharDicaMenu() {
   const el = $("#dicaMenu");
   if (!el) return;
   const pad = entrada !== "mouse" && entrada !== "teclado", f = pad ? entrada : "xbox";
-  const quer = !!(conf && conf.menu_mods) && telaAtual === "pronto";
+  const quer = !!(conf && conf.menu_mods);
   el.hidden = !quer;
   if (quer) el.textContent = pad ? t("apr.lembrete_ctl", { combo: Disp.combo(f) }) : t("apr.lembrete_tec", { tecla: "F4" });
 }
-let apresentou = false;
+let apresentou = false, tApresenta = null;
 function desenharMenuMods() {
   const tem = !!(conf && conf.menu_mods);
   desenharModMenu();
-  $("#menuBtn").hidden = !tem;
+  Controles.desenhar();
   desenharDicaMenu();
   // a primeira vez abre sozinha, uma vez só, quando o início está calmo; depois é só pelo botão do rodapé
-  if (tem && !conf.menu_visto && !apresentou && telaAtual === "pronto" && !painelAberto() && !ini.autojogar) {
-    apresentou = true;
-    setTimeout(() => { if (!painelAberto() && telaAtual === "pronto") Apresenta.abrir(); }, 900);
+  if (tem && !conf.menu_visto && !apresentou && !Abertura.ativa && telaAtual === "pronto" && !painelAberto() && !ini.autojogar) {
+    clearTimeout(tApresenta); // com outra janela na frente, espera ela fechar
+    tApresenta = setTimeout(() => { if (!apresentou && !painelAberto() && telaAtual === "pronto") { apresentou = true; Apresenta.abrir(); } }, 900);
   }
 }
 
 function desenharDicas() {
   const g = GLIFOS[entrada === "mouse" || entrada === "teclado" ? "teclado" : Disp.grupo(entrada)] || GLIFOS.teclado;
-  document.querySelectorAll("#dicas .tecla").forEach((el) => {
+  document.querySelectorAll(".tecla[data-g]").forEach((el) => {
     const [txt, redonda] = g[el.dataset.g];
     el.textContent = txt;
     el.classList.toggle("redonda", redonda);
@@ -911,6 +1011,11 @@ document.addEventListener("keydown", (ev) => {
   const mapa = { ArrowUp: "cima", ArrowDown: "baixo", ArrowLeft: "esq", ArrowRight: "dir" };
   const ativo = document.activeElement;
   if (ev.key in mapa || ["Tab", "Enter", "Escape", " "].includes(ev.key)) usarEntrada("teclado");
+  // escrevendo: as teclas são do texto. Cima e baixo saem do campo quando ele acaba, como o Tab
+  if (ativo?.matches("input, textarea")) {
+    const ini = ativo.selectionStart === 0 && ativo.selectionEnd === 0, fim = ativo.selectionStart === ativo.value.length;
+    if (!(ev.key === "Escape" || (ev.key === "ArrowUp" && ini) || (ev.key === "ArrowDown" && fim))) return;
+  }
   if (ev.key in mapa) { ev.preventDefault(); mover(mapa[ev.key]); }
   else if (ev.key === "Escape") { ev.preventDefault(); voltar(); }
   else if ((ev.key === "Enter" || ev.key === " ") && ativo?.classList.contains("f")) { ev.preventDefault(); if (!ev.repeat) confirmar(); }
@@ -920,8 +1025,9 @@ document.addEventListener("pointerdown", () => usarEntrada("mouse"), true);
 document.addEventListener("pointermove", (e) => {
   if (!e.movementX && !e.movementY) return;
   usarEntrada("mouse");
+  if (document.activeElement?.matches("input, textarea")) return; // escrevendo: só o clique tira o foco do texto
   const f = e.target.closest && e.target.closest(".f");
-  if (f && f !== document.activeElement && !f.disabled && f.id !== "log") f.focus({ preventScroll: true });
+  if (f && f !== document.activeElement && !f.disabled && f.id !== "log" && f.id !== "fechar") f.focus({ preventScroll: true });
 }, true);
 
 // controle: lê a Gamepad API só enquanto houver controle conectado
@@ -967,7 +1073,6 @@ window.addEventListener("gamepaddisconnected", () => Apresenta.mudouAparelho());
 
 // ---------------------------------------------------------------- início
 async function iniciar() {
-  const t0 = performance.now();
   Cena.iniciar($("#cena"));
   document.querySelectorAll(".tela").forEach((s) => (s.inert = true));
   ini = await api.invoke("inicial");
@@ -975,20 +1080,32 @@ async function iniciar() {
   await lerIdiomas();
   await usarIdioma(ini.idioma);
 
-  // abertura: a onda se desenha enquanto procura launcher novo (no máximo poucos segundos)
-  api.listen("atualizacao_passo", (ev) => passoAbertura(ev.payload));
-  const tTxt = setTimeout(() => passoAbertura({ fase: "procurando" }), 420);
-  const ab = await api.invoke("abertura");
-  clearTimeout(tTxt);
+  // abertura: o logo se monta enquanto procura launcher novo (no máximo poucos segundos). Achou: o robô entra e atualiza.
+  viverCena();
+  api.listen("atualizacao_passo", (ev) => passoLauncher(ev.payload));
+  const procura = api.invoke("abertura");
+  let achou = false;
+  procura.then(() => (achou = true), () => (achou = true));
+  await Abertura.logo();
+  if (!achou && !Abertura.oficinaAberta) Abertura.dizer(t("abertura.procurando"));
+  const ab = await procura;
   if (ab === "atualizando") return; // o processo vai fechar e reabrir já atualizado
+  if (ab === "falhou") await Abertura.falhar();
+  const antes = localStorage.getItem("vblank.versao");
+  localStorage.setItem("vblank.versao", ini.versao);
+  if (antes ? antes !== ini.versao : !!ini.perfil) { Abertura.dizer(""); await Abertura.visita(ini.versao); } // sem registro e com qualidade já escolhida: veio de uma versão anterior a esta tela
 
   $("#idiomaBtn").addEventListener("click", abrirIdiomas);
   $("#painelIdioma").addEventListener("click", (e) => { if (e.target.id === "painelIdioma") fecharPainel(); });
   $("#estado").addEventListener("click", () => abrirDetalhes());
   $("#estadoBtn").addEventListener("click", () => { recado(""); abrirDetalhes("#tRegistro"); });
   $("#novidadesBtn").addEventListener("click", () => abrirDetalhes());
-  $("#menuBtn").addEventListener("click", () => Apresenta.abrir());
+  $("#menuBtn").addEventListener("click", () => abrirPainel($("#painelCtl"), $("#fecharCtl")));
+  $("#fecharCtl").addEventListener("click", fecharPainel);
+  $("#ctlTreinar").addEventListener("click", () => { fecharPainel(); Apresenta.abrir(); });
   $("#fecharDetalhes").addEventListener("click", fecharPainel);
+  $("#fecharIdioma").addEventListener("click", fecharPainel);
+  new ResizeObserver(porMarcador).observe($("#qualidade"));
   $("#persBtn").addEventListener("click", abrirPers);
   $("#guardadoOk").addEventListener("click", () => { guardadoVisto = true; api.invoke("guardado_visto"); desenharDetectado(); });
   $("#detOk").addEventListener("click", () => { placaAvisada = true; api.invoke("placa_vista"); desenharDetectado(); });
@@ -1005,6 +1122,16 @@ async function iniciar() {
   $("#fechar").addEventListener("click", () => janelaTauri && janelaTauri.close());
   $("#otimBtn").addEventListener("click", async () => { const on = !conf.otimizacoes_extras; conf.otimizacoes_extras = on; await chamar("otimizacoes_extras_ligar", { ligado: on }); desenharOtim(); bip("ok"); });
   $("#modMenuBtn").addEventListener("click", async () => { const on = !(conf.mod_menu_ligado !== false); conf.mod_menu_ligado = on; await chamar("mod_menu_ligar", { ligado: on }); desenharModMenu(); bip("ok"); });
+  ligarAjuda();
+  Suporte.ligar();
+  $("#copiarLog").addEventListener("click", async () => {
+    const b = $("#copiarLog"), texto = await api.invoke("log_texto");
+    try { await navigator.clipboard.writeText(texto); } catch (_) { // sem permissão de área de transferência: copia pela seleção
+      const s = getSelection(); s.selectAllChildren($("#log")); document.execCommand("copy"); s.removeAllRanges();
+    }
+    b.textContent = t("registro.copiado"); bip("ok");
+    clearTimeout(b.volta); b.volta = setTimeout(() => { b.textContent = t("registro.copiar"); }, 2000);
+  });
   $("#somBtn").addEventListener("click", () => { somLigado = !somLigado; localStorage.setItem("vblank.som", somLigado ? "1" : "0"); desenharSom(); bip("ok"); });
   $("#fluxer").addEventListener("click", () => api.invoke("abrir_comunidade"));
   $("#mudarRaiz").addEventListener("click", async () => { try { await chamar("mudar_raiz"); } catch (_) {} conferir(); });
@@ -1044,7 +1171,14 @@ async function iniciar() {
     progresso = p;
     if (conf) desenhar();
   });
-  api.listen("build_fim", async () => { progresso = null; vel.t = 0; vel.bps = 0; await conferir(); });
+  api.listen("build_fim", async () => {
+    vel.t = 0; vel.bps = 0;
+    const certo = Ajudante.aqui && telaAtual === "andamento" && (await api.invoke("conferir")).checklist.itens.some((i) => i.id === "build" && i.estado === "ok");
+    if (certo) { progresso = { fase: "feito" }; desenhar(); await Ajudante.concluir(); }
+    else Ajudante.sair();
+    progresso = null;
+    await conferir();
+  });
   api.listen("aquecendo", (ev) => { if (ev.payload) comecarShaders("aquecer"); else terminarShaders(); });
   api.listen("shaders_passo", (ev) => passoShaders(ev.payload));
   const jogoFechou = async (codigoFim) => {
@@ -1059,8 +1193,9 @@ async function iniciar() {
   api.listen("outra_placa", () => conferir());
   api.listen("jogo_fim", (ev) => jogoFechou(ev.payload));
   // com o jogo na tela o launcher é suspenso (sono.rs): solta o céu antes e confere tudo ao voltar
-  api.listen("dormir", () => { contaNaTela = false; $("#contaPrep").hidden = true; $("#estadoLinha").classList.remove("conta"); Cena.soltar(); });
+  api.listen("dormir", () => { tirarAvisoConta(); Cena.soltar(); }); // com o jogo na tela o aviso já foi lido: deixado aqui, voltaria quando o jogo fecha
   api.listen("acordar", async (ev) => {
+    lerAjuda();
     Cena.retomar();
     if (shaders && shaders.tipo !== "aquecer" && !ev.payload) terminarShaders(); // acabaram enquanto dormia
     await conferir();
@@ -1074,11 +1209,14 @@ async function iniciar() {
   reduzir.addEventListener("change", viverCena);
 
   await conferir();
-  const resta = Math.max(0, (reduzir.matches ? 0 : 760) - (performance.now() - t0));
-  setTimeout(() => { passoAbertura({ fase: "" }); $("#splash").classList.add("some"); }, resta);
+  await Abertura.viajar(() => desenharCena(proximoPasso()));
+  focarTela();
+  if (ini.autojogar) desenhar();
+  desenharMenuMods();
   if (ini.fim) jogoFechou(ini.fim); // a página caiu com o jogo aberto, e ele fechou com erro
   if (ab === "sem_rede") recado(t("abertura.sem_rede"));
   if (ab === "falhou") recado(t("abertura.falhou"), true);
+  convidar().then(Suporte.ler);
   // a internet voltou: continua o download sozinho, de onde parou
   window.addEventListener("online", () => { if (conf && !progresso && item("build").texto === "chk.build.sem_conexao") { comecarDownload(); desenhar(); } });
   procurarBuild();
