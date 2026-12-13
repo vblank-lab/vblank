@@ -25,10 +25,11 @@ O launcher usa o WebView2 da Microsoft, que já vem no Windows 11 e no Windows 1
 |---|---|
 | Fiel 1:1 | Igual ao console. |
 | Leve | Quase igual ao console e mais liso. Corta só o que não aparece. |
+| Personalizado | Parte da Fiel ou da Leve e você escolhe o resto. |
 | Média | Em breve: ainda não foi validada no jogo. |
 | Máxima | Em breve: ainda não foi validada no jogo. |
 
-O launcher começa na qualidade recomendada para a sua placa de vídeo. Em placas AMD Radeon RX 6000 ou mais novas, usa o FSR 4; nas outras, o FSR 3.
+O launcher começa na qualidade recomendada para a sua placa de vídeo. Em placas NVIDIA RTX, usa o DLSS; nas AMD Radeon com suporte, o FSR 4; nas outras, o FSR 3.
 O frame generation começa desligado: dentro do jogo, **F11** liga e desliga. Nessas qualidades, o ray tracing nunca é desligado por inteiro.
 
 A primeira abertura monta os shaders e pode levar de 10 a 40 minutos, ou mais em PCs lentos. As próximas são rápidas.

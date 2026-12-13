@@ -2,7 +2,7 @@
   "esquema": 1,
   "versao": "2026-12-12",
   "nota": "Perfis = variáveis de ambiente do larp. fiel = config1 (1:1, mantém o ray tracing do console); leve = config2 (misto: ray tracing só onde aparece; placa sem ray tracing usa só truques, o programa escolhe pela placa); media/maxima ficam guardadas, fora da tela. Frame generation desligada; ray tracing nunca desligado inteiro.",
-  "menu_de_mods": false,
+  "menu_de_mods": true,
   "lancamento": {
     "exe": "bin/larp.exe",
     "args": [
@@ -46,7 +46,6 @@
     "LARP_SSE4A_PATCH": "1",
     "LARP_COPY_RUNS_ORDERED": "1",
     "LARP_NO_MODS": "1",
-    "LARP_D3D12_DRED": "1",
     "LARP_PIPELINE_WAIT_MS": "8",
     "LARP_FRAME_RATE": "30",
     "LARP_OPT_FAST_STAND": "1",
@@ -58,8 +57,7 @@
     "LARP_FG_VSYNC": "0",
     "LARP_SHARPENING": "0",
     "LARP_DS_TRIGGERS": "1",
-    "LARP_PROMPTS": "auto",
-    "LARP_TRAINER": "1"
+    "LARP_PROMPTS": "auto"
   },
   "perfis": [
     {

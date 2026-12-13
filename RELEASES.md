@@ -41,6 +41,15 @@ Com `-UrlBase`, ele recusa uma build com `C:\Users\<nome>` dentro: compile o lar
 
 4. Crie `launcher-v0.1.1` com o exe e o `.minisig`; depois atualize `canal-launcher`.
 
+### Notas do launcher 0.3.0 (para `-NotasPt` e `-NotasEn`)
+
+- PT: `Novo perfil Personalizado: parta da Fiel 1:1 ou da Leve e escolha console, resolução, upscaler, limite de FPS, geração de quadros (2x a 6x, em qualquer placa), ray tracing, Reflex e Anti-Lag 2, e abra as opções avançadas, as mesmas do menu F10 do jogo. O launcher agora reconhece a sua placa de vídeo e o seu processador ao abrir e já deixa o melhor escolhido (DLSS nas placas NVIDIA RTX, FSR 4 nas Radeon novas, FSR 3 nas outras). O menu F10 e o F11 do jogo ficam livres: o launcher grava o padrão uma vez e nunca sobrescreve o que você muda no jogo; se você mudar algo no F10, ele passa para o Personalizado e guarda tudo. O launcher também avisa quando o cache de shaders precisa ser refeito por mudança de conta ou de administrador.`
+- EN: `New Custom profile: start from Faithful 1:1 or Light and choose console, resolution, upscaler, FPS limit, frame generation (2x to 6x, on any card), ray tracing, Reflex and Anti-Lag 2, and open the advanced options, the same as the game's F10 menu. The launcher now detects your graphics card and processor when it opens and already picks the best (DLSS on NVIDIA RTX cards, FSR 4 on new Radeons, FSR 3 on the others). The game's F10 menu and F11 stay free: the launcher writes the defaults once and never overwrites what you change in the game; if you change something in F10, it moves to Custom and keeps everything. The launcher also warns when the shader cache must be rebuilt because the account or administrator mode changed.`
+
+### Build com DLSS (próxima build)
+
+`empacotar-build.ps1` passa a incluir `bin\dlss\nvngx_dlss.dll` e `nvngx_dlssg.dll` (NVIDIA DLSS 310.9.16, versão de produção, copiadas sem mudança de `NVIDIA/DLSS` tag `v310.9.16`, assinatura digital da NVIDIA conferida, SHA-256 fixo no script) e a licença da NVIDIA ao lado. O pacote cresce cerca de 66 MB descompactado e 35 MB no zip. O settings.ini, o F10 e o F11 não dependem disso: sem os arquivos o launcher usa o FSR 3.
+
 ## Regras
 
 - Só `launcher-vX.Y.Z` é publicada com `--latest`; as outras levam `--latest=false`. O botão de baixar do

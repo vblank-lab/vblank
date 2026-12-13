@@ -1,0 +1,228 @@
+{
+  "esquema": 1,
+  "nota": "Variáveis de ambiente do larp que têm LINHA no menu F10 do jogo. Com a variável no ambiente o larp trava a linha ('menu.note.fixed_by_env'); por isso o launcher grava o valor no settings.ini e nunca no ambiente. O valor vai para o ini só se for um dos 'valores' da linha (o larp lê o texto do ini e o do ambiente pela mesma função, `parse`, em larp-amd crates/larp-hle/src/settings.rs:262-330); fora da lista ele continua no ambiente (exceção anotada). 'padrao' = valor que a variável já tem quando não existe: a variável sai do ambiente sem mudar nada. Linhas conferidas no larp-amd 9fc9808c; a V124v se confere com tools\\conferir-envs-v124.ps1.",
+  "mapa": [
+    {
+      "env": "LARP_UPSCALER",
+      "chave": "upscaler",
+      "valores": [
+        "off",
+        "dlss",
+        "fsr",
+        "dittosr"
+      ],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:387-395"
+    },
+    {
+      "env": "LARP_UPSCALER_SCALE",
+      "chave": "upscaler_mode",
+      "valores": [
+        "native",
+        "quality",
+        "balanced",
+        "performance",
+        "ultra performance"
+      ],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:397-410 ('ultra quality' não é valor da linha: fica no ambiente)"
+    },
+    {
+      "env": "LARP_FRAME_RATE",
+      "chave": "frame_rate",
+      "valores": [
+        "30",
+        "40",
+        "60",
+        "120",
+        "240"
+      ],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:374-384 (20 e 50 não são valores da linha: ficam no ambiente)"
+    },
+    {
+      "env": "LARP_SHARPENING",
+      "chave": "upscaler_sharpening",
+      "converter": {
+        "0": "off"
+      },
+      "valores": [
+        "off",
+        "0.1",
+        "0.2",
+        "0.3",
+        "0.4",
+        "0.5",
+        "0.6",
+        "0.7",
+        "0.8",
+        "0.9",
+        "1"
+      ],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:413-432; larp-hle settings.rs:299-303"
+    },
+    {
+      "env": "LARP_DISPLAY_MODE",
+      "chave": "menu:display_mode",
+      "converter": {
+        "borderless": "borderless",
+        "windowed": "windowed"
+      },
+      "valores": [
+        "windowed",
+        "borderless"
+      ],
+      "fonte": "larp 6be0d024c crates/larp-hle/src/settings/extra.rs:171-176 (linha display_mode do F10, guardada no menu_style.ini; com a variavel no ambiente a linha fica fixa, look.rs:903); apps/larp/src/run.rs:993 (o larp poe LARP_DISPLAY_MODE a partir dessa linha no inicio)"
+    },
+    {
+      "env": "LARP_RESOLUTION",
+      "chave": "resolution",
+      "valores": [
+        "3840x2400",
+        "3840x2160",
+        "5120x1440",
+        "3840x1600",
+        "3440x1440",
+        "2560x1440",
+        "2560x1080",
+        "1920x1080",
+        "1680x1050",
+        "1664x936",
+        "1280x800",
+        "1280x720"
+      ],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:341-371"
+    },
+    {
+      "env": "LARP_REFLEX",
+      "chave": "reflex",
+      "valores": [
+        "off",
+        "on",
+        "boost"
+      ],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:489-496"
+    },
+    {
+      "env": "LARP_ANTILAG2",
+      "chave": "antilag2",
+      "valores": [
+        "off",
+        "on"
+      ],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:499-506"
+    },
+    {
+      "env": "LARP_FRAME_GENERATOR",
+      "chave": "frame_generator",
+      "valores": [
+        "dlss",
+        "fsr",
+        "mvfg",
+        "dittosr"
+      ],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:479-486"
+    },
+    {
+      "env": "LARP_FRAME_GENERATION",
+      "chave": "frame_generation",
+      "valores": [
+        "off",
+        "2x",
+        "3x",
+        "4x",
+        "5x",
+        "6x"
+      ],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:469-476"
+    },
+    {
+      "env": "LARP_TEXTURE_DETAIL",
+      "chave": "texture_detail",
+      "valores": [
+        "full",
+        "1 level down",
+        "2 levels down"
+      ],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:509-516"
+    },
+    {
+      "env": "LARP_EXPOSURE",
+      "chave": "exposure",
+      "valores": [],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:435-456 (número de -2 a 2)"
+    },
+    {
+      "env": "LARP_FIRST_PERSON",
+      "chave": "first_person",
+      "valores": [],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:559-566"
+    },
+    {
+      "env": "LARP_LANGUAGE",
+      "chave": "language",
+      "valores": [],
+      "fonte": "larp-amd crates/larp-game/src/settings.rs:319-338"
+    },
+    {
+      "env": "LARP_CROWD_DENSITY",
+      "chave": "crowd_density",
+      "converter": {
+        "0.5": "50%",
+        "1": "100%",
+        "1.0": "100%"
+      },
+      "fonte": "larp (nossa árvore, commit 6be0d024c) crates/larp-game/src/settings.rs:546-563; o ini so aceita o texto de uma escolha da linha (ou o numero igual ao valor dela, settings.rs:216-237 do larp), por isso 0.35 e 0.2 (perfis Media e Maxima, escondidos) ficam no ambiente, onde passam pelo parse_scale (settings.rs:352); o F10 grava o texto da escolha, entao o ini leva 50%",
+      "valores": [
+        "0%",
+        "10%",
+        "25%",
+        "40%",
+        "50%",
+        "65%",
+        "75%",
+        "85%",
+        "100%",
+        "125%",
+        "150%"
+      ]
+    },
+    {
+      "env": "LARP_TRAFFIC_DENSITY",
+      "chave": "traffic_density",
+      "converter": {
+        "0.5": "50%",
+        "1": "100%",
+        "1.0": "100%"
+      },
+      "fonte": "larp (nossa árvore, commit 6be0d024c) crates/larp-game/src/settings.rs:546-563; o ini so aceita o texto de uma escolha da linha (ou o numero igual ao valor dela, settings.rs:216-237 do larp), por isso 0.35 e 0.2 (perfis Media e Maxima, escondidos) ficam no ambiente, onde passam pelo parse_scale (settings.rs:352); o F10 grava o texto da escolha, entao o ini leva 50%",
+      "valores": [
+        "0%",
+        "10%",
+        "25%",
+        "40%",
+        "50%",
+        "65%",
+        "75%",
+        "85%",
+        "100%",
+        "125%",
+        "150%"
+      ]
+    }
+  ],
+  "titulo": {
+    "env": "LARP_TITLE_SETTINGS",
+    "nota": "pares chave=valor, separados por vírgula, das chaves do settings.ini, por cima do arquivo (port-gellhorn patches/larp-rx7600.patch:31620-31631, mesma função `parse`). Cada par vira uma linha do ini. Com a variável no ambiente nenhuma linha trava, mas ela vence o arquivo e o F10 mudaria só até o próximo início: por isso vai para o ini."
+  },
+  "padrao": [
+    {
+      "env": "LARP_PROMPTS",
+      "valor": "auto",
+      "fonte": "larp-amd apps/larp/src/run.rs:126 (auto é o padrão; com a variável no ambiente a linha 'prompts' do F10 fica fixa)"
+    },
+    {
+      "env": "LARP_DS_TRIGGERS",
+      "valor": "1",
+      "fonte": "larp-amd crates/larp-hle/src/modules/gameinput/playstation.rs:10 (sem a variável os gatilhos ligam sozinhos com controle PlayStation)"
+    }
+  ],
+  "nota_removidas": "sem linha no settings.ini do larp 6be0d024c: borderless (agora display_mode, que fica no menu_style.ini: chave menu:display_mode), depth_of_field, vignette, dark_edges, heat_haze (a build nova nao as tem)"
+}

@@ -1,0 +1,106 @@
+{
+  "esquema": 1,
+  "nota": "Padrão por tipo de placa de vídeo. É o que o launcher já deixa escolhido em Fiel 1:1, Leve e Personalizado (linha 'automático'). Cada linha diz a razão e onde, no código do larp (repositório larp-amd, revisão 9fc9808c, e port-gellhorn), isso se apoia. A frame generation começa DESLIGADA em todas. O Reflex fica no padrão do próprio larp (ligado), sem variável de ambiente, para o F10 continuar livre. NVIDIA e Intel Arc levam o selo 'ainda não testado por nós' (nunca tivemos uma para testar).",
+  "classes": [
+    {
+      "id": "amd_fsr4",
+      "quando": "AMD Radeon RX 6000, 7000 ou 9000 (e as integradas Radeon 6xxM, 7xxM e 8xxM)",
+      "upscaler": "fsr4",
+      "dlss": false,
+      "mfg": false,
+      "selo": null,
+      "razao": "Placa AMD nova: FSR 4 (o que já medimos). O larp aceita forçar a versão do FSR, e sem forçar usa a mais nova.",
+      "refs": ["larp-amd crates/larp-gpu/src/fsr.rs:237", "larp-amd crates/larp-gpu/src/ffx.rs:62", "launcher core/src/sistema.rs fsr4_disponivel"]
+    },
+    {
+      "id": "amd_sem_fsr4",
+      "quando": "AMD Radeon mais antiga que a RX 6000 (RX 580, Vega...)",
+      "upscaler": "fsr3",
+      "dlss": false,
+      "mfg": false,
+      "selo": null,
+      "razao": "Sem FSR 4 na placa: FSR 3 (LARP_FSR_VERSION=3, o mesmo que o perfis.json já manda em 'sem_fsr4').",
+      "refs": ["larp-amd crates/larp-gpu/src/fsr.rs:237", "launcher dados/perfis.json sem_fsr4"]
+    },
+    {
+      "id": "rtx_20_30",
+      "quando": "NVIDIA GeForce RTX 20 ou 30",
+      "upscaler": "dlss",
+      "dlss": true,
+      "mfg": false,
+      "selo": "nao_testado",
+      "razao": "DLSS (qualidade do perfil) quando nvngx_dlss.dll está em bin\\dlss; sem o arquivo, FSR 3. O desbloqueio de 3x a 6x não vale aqui: a documentação do larp diz RTX 40 e 50. O Reflex já vem ligado no larp e, se o driver recusar, ele só registra e segue.",
+      "refs": ["larp-amd crates/larp-gpu/src/dlss.rs:691", "larp-amd docs/environment-variables.md:45", "larp-amd crates/larp-game/src/settings.rs:84", "larp-amd crates/larp-gpu/src/reflex.rs:271"]
+    },
+    {
+      "id": "rtx_40",
+      "quando": "NVIDIA GeForce RTX 40",
+      "upscaler": "dlss",
+      "dlss": true,
+      "mfg": true,
+      "selo": "nao_testado",
+      "razao": "DLSS com FSR 3 de reserva. Desbloqueio embutido do larp (LARP_MFG_UNLOCKER=1, DLSS-G 310.7 ou mais nova) fica disponível no Personalizado, nunca ligado sozinho.",
+      "refs": ["larp-amd crates/larp-gpu/src/dlss.rs:691", "larp-amd docs/environment-variables.md:45", "larp-amd crates/larp-gpu/src/dlssfg.rs:483", "larp-amd crates/larp-game/src/settings.rs:84"]
+    },
+    {
+      "id": "rtx_50",
+      "quando": "NVIDIA GeForce RTX 50",
+      "upscaler": "dlss",
+      "dlss": true,
+      "mfg": true,
+      "selo": "nao_testado",
+      "razao": "Igual à RTX 40: DLSS com FSR 3 de reserva e o desbloqueio embutido disponível no Personalizado.",
+      "refs": ["larp-amd crates/larp-gpu/src/dlss.rs:691", "larp-amd docs/environment-variables.md:45", "larp-amd crates/larp-gpu/src/dlssfg.rs:483"]
+    },
+    {
+      "id": "gtx_sem_rt",
+      "quando": "NVIDIA GeForce GTX (sem núcleos de ray tracing) e outras NVIDIA sem RTX",
+      "upscaler": "fsr3",
+      "dlss": false,
+      "mfg": false,
+      "selo": "nao_testado",
+      "razao": "O DLSS só roda em placa RTX; aqui vai o FSR 3. Sem hardware de ray tracing o perfil usa só os truques (o larp escolhe pela placa).",
+      "refs": ["larp-amd crates/larp-gpu/src/fsr.rs:237", "larp-amd crates/larp-game/src/settings.rs:78"]
+    },
+    {
+      "id": "intel_arc",
+      "quando": "Intel Arc dedicada (A380, A770, B580...)",
+      "upscaler": "fsr3",
+      "dlss": false,
+      "mfg": false,
+      "selo": "nao_testado",
+      "razao": "FSR 3 (sem XeSS: a build ainda não tem). O larp já liga sozinho o contorno do compilador de shaders da Intel (LARP_NO_LIVE_QUADS=all).",
+      "refs": ["larp-amd crates/larp-gpu/src/host.rs:2125", "larp-amd crates/larp-gpu/src/fsr.rs:237"]
+    },
+    {
+      "id": "integrada",
+      "quando": "Placa integrada (a que divide a memória com o processador) sem FSR 4",
+      "upscaler": "fsr3",
+      "dlss": false,
+      "mfg": false,
+      "selo": null,
+      "razao": "FSR 3, e o perfil Leve é o recomendado (pouca memória de vídeo). A integrada AMD 6xxM/7xxM/8xxM tem FSR 4 e entra em 'amd_fsr4'.",
+      "refs": ["larp-amd crates/larp-gpu/src/fsr.rs:237", "launcher dados/perfis.json lancamento.pouca_vram"]
+    },
+    {
+      "id": "desconhecida",
+      "quando": "Placa que o launcher não reconhece, ou que ele não conseguiu ler",
+      "upscaler": "fsr3",
+      "dlss": false,
+      "mfg": false,
+      "selo": "nao_testado",
+      "razao": "Padrão seguro: FSR 3, nada de DLSS, Reflex, Anti-Lag 2 nem desbloqueio.",
+      "refs": ["larp-amd crates/larp-gpu/src/fsr.rs:237"]
+    }
+  ],
+  "processador": {
+    "nota": "Nenhum ajuste por processador no launcher: cada correção se aplica sozinha, só quando a instrução falta. Intel (provado no PC de testes, um Xeon) não tem clzero, monitorx/mwaitx nem SSE4a; AMD Zen tem, e nada dispara. AMD ainda não foi provado por nós.",
+    "refs": [
+      "port-gellhorn patches/larp-rx7600.patch:34453 (LARP_SSE4A_PATCH: troca no primeiro #UD)",
+      "port-gellhorn patches/larp-rx7600.patch:34482 (LARP_CLZERO_PATCH: troca no primeiro #UD)",
+      "port-gellhorn patches/larp-rx7600.patch:34502 (LARP_MWAITX_PATCH: troca no primeiro #UD)",
+      "port-gellhorn patches/larp-rx7600.patch:34524 (LARP_CLZERO_PTR_LOOP)",
+      "port-gellhorn patches/larp-rx7600.patch:24775 (threads: available_parallelism)"
+    ]
+  }
+}

@@ -1,0 +1,2214 @@
+{
+  "amd": {
+    "linhas": [
+      {
+        "id": "console",
+        "visivel": true,
+        "escolhido": "series-s",
+        "opcoes": [
+          {
+            "id": "series-s",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "series-x",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "resolucao",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "720p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "936p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "1080p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "1440p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "4k",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "3440x1440",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "5120x1440",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "upscaler",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "dlss",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia_rtx",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "fsr4",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "fsr3",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "qualidade",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "nativo",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "ultra_qualidade",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "qualidade",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "equilibrado",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "desempenho",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "ultra_desempenho",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "fps",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "20",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "30",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "40",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "50",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "60",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "fg",
+        "visivel": true,
+        "escolhido": "off",
+        "opcoes": [
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "2x",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "3x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "4x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "5x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "6x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "gerador",
+        "visivel": false,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "dlss",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia_rtx",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "fsr",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "mvfg",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "rt",
+        "visivel": true,
+        "escolhido": "on",
+        "opcoes": [
+          {
+            "id": "on",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "reflex",
+        "visivel": false,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "on",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "boost",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia",
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "antilag2",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "on",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "mfg",
+        "visivel": false,
+        "escolhido": "off",
+        "opcoes": [
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "on",
+            "ok": false,
+            "motivo": "pers.motivo.sem_arquivos_nvidia",
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      }
+    ],
+    "avisos": [],
+    "refaz_shaders": false,
+    "pouco_testada": false,
+    "escolhas": {
+      "partir_de": "leve",
+      "console": "series-s",
+      "resolucao": "auto",
+      "upscaler": "auto",
+      "qualidade": "auto",
+      "fps": "auto",
+      "fg": "off",
+      "gerador": "auto",
+      "rt": true,
+      "reflex": "auto",
+      "antilag2": "auto",
+      "mfg": false
+    }
+  },
+  "amd_fg_mvfg": {
+    "linhas": [
+      {
+        "id": "console",
+        "visivel": true,
+        "escolhido": "series-x",
+        "opcoes": [
+          {
+            "id": "series-s",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "series-x",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "resolucao",
+        "visivel": true,
+        "escolhido": "1440p",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "720p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "936p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "1080p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "1440p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "4k",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "3440x1440",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "5120x1440",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "upscaler",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "dlss",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia_rtx",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "fsr4",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "fsr3",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "off",
+            "ok": false,
+            "motivo": "pers.motivo.desligue_fg",
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "qualidade",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "nativo",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "ultra_qualidade",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "qualidade",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "equilibrado",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "desempenho",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "ultra_desempenho",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "fps",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "20",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "30",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "40",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "50",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "60",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "fg",
+        "visivel": true,
+        "escolhido": "4x",
+        "opcoes": [
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "2x",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "3x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "4x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "5x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "6x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "gerador",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "dlss",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia_rtx",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "fsr",
+            "ok": false,
+            "motivo": "pers.motivo.fsr_so_2x",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "mvfg",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "rt",
+        "visivel": true,
+        "escolhido": "off",
+        "opcoes": [
+          {
+            "id": "on",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "reflex",
+        "visivel": false,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "on",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "boost",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia",
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "antilag2",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "on",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "mfg",
+        "visivel": false,
+        "escolhido": "off",
+        "opcoes": [
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "on",
+            "ok": false,
+            "motivo": "pers.motivo.sem_arquivos_nvidia",
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      }
+    ],
+    "avisos": [
+      "pers.aviso.fg_base_baixa",
+      "pers.aviso.series_x",
+      "pers.aviso.shaders"
+    ],
+    "refaz_shaders": true,
+    "pouco_testada": false,
+    "escolhas": {
+      "partir_de": "fiel",
+      "console": "series-x",
+      "resolucao": "1440p",
+      "upscaler": "auto",
+      "qualidade": "auto",
+      "fps": "auto",
+      "fg": "4x",
+      "gerador": "auto",
+      "rt": false,
+      "reflex": "auto",
+      "antilag2": "auto",
+      "mfg": false
+    }
+  },
+  "intel": {
+    "linhas": [
+      {
+        "id": "console",
+        "visivel": true,
+        "escolhido": "series-s",
+        "opcoes": [
+          {
+            "id": "series-s",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "series-x",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "resolucao",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "720p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "936p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "1080p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "1440p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "4k",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "3440x1440",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "5120x1440",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "upscaler",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "dlss",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia_rtx",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "fsr4",
+            "ok": false,
+            "motivo": "pers.motivo.sem_fsr4",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "fsr3",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "qualidade",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "nativo",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "ultra_qualidade",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "qualidade",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "equilibrado",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "desempenho",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "ultra_desempenho",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "fps",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "20",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "30",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "40",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "50",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "60",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "fg",
+        "visivel": true,
+        "escolhido": "off",
+        "opcoes": [
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "2x",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "3x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "4x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "5x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "6x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "gerador",
+        "visivel": false,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "dlss",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia_rtx",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "fsr",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "mvfg",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "rt",
+        "visivel": true,
+        "escolhido": "on",
+        "opcoes": [
+          {
+            "id": "on",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "reflex",
+        "visivel": false,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "on",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "boost",
+            "ok": false,
+            "motivo": "pers.motivo.so_nvidia",
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "antilag2",
+        "visivel": false,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": false,
+            "motivo": "pers.motivo.so_amd",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "on",
+            "ok": false,
+            "motivo": "pers.motivo.so_amd",
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "mfg",
+        "visivel": false,
+        "escolhido": "off",
+        "opcoes": [
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "on",
+            "ok": false,
+            "motivo": "pers.motivo.sem_arquivos_nvidia",
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      }
+    ],
+    "avisos": [],
+    "refaz_shaders": false,
+    "pouco_testada": true,
+    "escolhas": {
+      "partir_de": "leve",
+      "console": "series-s",
+      "resolucao": "auto",
+      "upscaler": "auto",
+      "qualidade": "auto",
+      "fps": "auto",
+      "fg": "off",
+      "gerador": "auto",
+      "rt": true,
+      "reflex": "auto",
+      "antilag2": "auto",
+      "mfg": false
+    }
+  },
+  "nvidia_com_arquivos": {
+    "linhas": [
+      {
+        "id": "console",
+        "visivel": true,
+        "escolhido": "series-s",
+        "opcoes": [
+          {
+            "id": "series-s",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "series-x",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "resolucao",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "720p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "936p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "1080p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "1440p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "4k",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "3440x1440",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "5120x1440",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "upscaler",
+        "visivel": true,
+        "escolhido": "dlss",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "dlss",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": true
+          },
+          {
+            "id": "fsr4",
+            "ok": false,
+            "motivo": "pers.motivo.sem_fsr4",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "fsr3",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "off",
+            "ok": false,
+            "motivo": "pers.motivo.desligue_fg",
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "qualidade",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "nativo",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "ultra_qualidade",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "qualidade",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "equilibrado",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "desempenho",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "ultra_desempenho",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "fps",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "20",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "30",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "40",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "50",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "60",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "fg",
+        "visivel": true,
+        "escolhido": "5x",
+        "opcoes": [
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "2x",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "3x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "4x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "5x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "6x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "gerador",
+        "visivel": true,
+        "escolhido": "dlss",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "dlss",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "fsr",
+            "ok": false,
+            "motivo": "pers.motivo.fsr_so_2x",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "mvfg",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "rt",
+        "visivel": true,
+        "escolhido": "on",
+        "opcoes": [
+          {
+            "id": "on",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "reflex",
+        "visivel": true,
+        "escolhido": "boost",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "on",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "boost",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "antilag2",
+        "visivel": false,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": false,
+            "motivo": "pers.motivo.so_amd",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "on",
+            "ok": false,
+            "motivo": "pers.motivo.so_amd",
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "mfg",
+        "visivel": true,
+        "escolhido": "on",
+        "opcoes": [
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "on",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      }
+    ],
+    "avisos": [
+      "pers.aviso.fg_base_baixa",
+      "pers.aviso.nvidia_experimental"
+    ],
+    "refaz_shaders": false,
+    "pouco_testada": true,
+    "escolhas": {
+      "partir_de": "leve",
+      "console": "series-s",
+      "resolucao": "auto",
+      "upscaler": "dlss",
+      "qualidade": "auto",
+      "fps": "auto",
+      "fg": "5x",
+      "gerador": "dlss",
+      "rt": true,
+      "reflex": "boost",
+      "antilag2": "auto",
+      "mfg": true
+    }
+  },
+  "nvidia_sem_arquivos": {
+    "linhas": [
+      {
+        "id": "console",
+        "visivel": true,
+        "escolhido": "series-s",
+        "opcoes": [
+          {
+            "id": "series-s",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "series-x",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "resolucao",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "720p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "936p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "1080p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "1440p",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "4k",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "3440x1440",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "5120x1440",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "upscaler",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "dlss",
+            "ok": false,
+            "motivo": "pers.motivo.sem_arquivos_nvidia",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "fsr4",
+            "ok": false,
+            "motivo": "pers.motivo.sem_fsr4",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "fsr3",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "qualidade",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "nativo",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "ultra_qualidade",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "qualidade",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "equilibrado",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "desempenho",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "ultra_desempenho",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "fps",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "20",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "30",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "40",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "50",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "60",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "fg",
+        "visivel": true,
+        "escolhido": "off",
+        "opcoes": [
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "2x",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "3x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "4x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "5x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "6x",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "gerador",
+        "visivel": false,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "dlss",
+            "ok": false,
+            "motivo": "pers.motivo.sem_arquivos_nvidia",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "fsr",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "mvfg",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "rt",
+        "visivel": true,
+        "escolhido": "on",
+        "opcoes": [
+          {
+            "id": "on",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "reflex",
+        "visivel": true,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "on",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          },
+          {
+            "id": "boost",
+            "ok": true,
+            "motivo": null,
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "antilag2",
+        "visivel": false,
+        "escolhido": "auto",
+        "opcoes": [
+          {
+            "id": "auto",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "off",
+            "ok": false,
+            "motivo": "pers.motivo.so_amd",
+            "selo": null,
+            "recomendado": false
+          },
+          {
+            "id": "on",
+            "ok": false,
+            "motivo": "pers.motivo.so_amd",
+            "selo": null,
+            "recomendado": false
+          }
+        ]
+      },
+      {
+        "id": "mfg",
+        "visivel": false,
+        "escolhido": "off",
+        "opcoes": [
+          {
+            "id": "off",
+            "ok": true,
+            "motivo": null,
+            "selo": null,
+            "recomendado": true
+          },
+          {
+            "id": "on",
+            "ok": false,
+            "motivo": "pers.motivo.sem_arquivos_nvidia",
+            "selo": "experimental",
+            "recomendado": false
+          }
+        ]
+      }
+    ],
+    "avisos": [],
+    "refaz_shaders": false,
+    "pouco_testada": true,
+    "escolhas": {
+      "partir_de": "fiel",
+      "console": "series-s",
+      "resolucao": "auto",
+      "upscaler": "auto",
+      "qualidade": "auto",
+      "fps": "auto",
+      "fg": "off",
+      "gerador": "auto",
+      "rt": true,
+      "reflex": "auto",
+      "antilag2": "auto",
+      "mfg": false
+    }
+  }
+}

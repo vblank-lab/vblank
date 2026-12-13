@@ -1,0 +1,106 @@
+{
+ "esquema": 1,
+ "gerado_de": "crates/larp-game/src/settings.rs",
+ "commit": "6be0d024c722c313f5950494b273a26bed82d696",
+ "total": 19,
+ "linhas": [
+  {
+   "env": "LARP_LANGUAGE",
+   "chave": "language",
+   "fonte": "crates/larp-game/src/settings.rs:339"
+  },
+  {
+   "env": "LARP_RESOLUTION",
+   "chave": "resolution",
+   "fonte": "crates/larp-game/src/settings.rs:364"
+  },
+  {
+   "env": "LARP_FRAME_RATE",
+   "chave": "frame_rate",
+   "fonte": "crates/larp-game/src/settings.rs:377"
+  },
+  {
+   "env": "LARP_UPSCALER",
+   "chave": "upscaler",
+   "fonte": "crates/larp-game/src/settings.rs:387"
+  },
+  {
+   "env": "LARP_UPSCALER_SCALE",
+   "chave": "upscaler_mode",
+   "fonte": "crates/larp-game/src/settings.rs:407"
+  },
+  {
+   "env": "LARP_SHARPENING",
+   "chave": "upscaler_sharpening",
+   "fonte": "crates/larp-game/src/settings.rs:429"
+  },
+  {
+   "env": "LARP_HUD_PLACEMENT",
+   "chave": "hud_placement",
+   "fonte": "crates/larp-game/src/settings.rs:439"
+  },
+  {
+   "env": "LARP_HUD_SCALE",
+   "chave": "hud_scale",
+   "fonte": "crates/larp-game/src/settings.rs:449"
+  },
+  {
+   "env": "LARP_EXPOSURE",
+   "chave": "exposure",
+   "fonte": "crates/larp-game/src/settings.rs:473"
+  },
+  {
+   "env": "LARP_FRAME_GENERATION",
+   "chave": "frame_generation",
+   "fonte": "crates/larp-game/src/settings.rs:483"
+  },
+  {
+   "env": "LARP_FRAME_GENERATOR",
+   "chave": "frame_generator",
+   "fonte": "crates/larp-game/src/settings.rs:493"
+  },
+  {
+   "env": "LARP_REFLEX",
+   "chave": "reflex",
+   "fonte": "crates/larp-game/src/settings.rs:503"
+  },
+  {
+   "env": "LARP_ANTILAG2",
+   "chave": "antilag2",
+   "fonte": "crates/larp-game/src/settings.rs:513"
+  },
+  {
+   "env": "LARP_TEXTURE_DETAIL",
+   "chave": "texture_detail",
+   "fonte": "crates/larp-game/src/settings.rs:523"
+  },
+  {
+   "env": "LARP_CVV",
+   "chave": "nvapi_cvv",
+   "fonte": "crates/larp-game/src/settings.rs:533"
+  },
+  {
+   "env": "LARP_FIRST_PERSON",
+   "chave": "first_person",
+   "fonte": "crates/larp-game/src/settings.rs:543"
+  },
+  {
+   "env": "LARP_CROWD_DENSITY",
+   "chave": "crowd_density",
+   "fonte": "crates/larp-game/src/settings.rs:553"
+  },
+  {
+   "env": "LARP_TRAFFIC_DENSITY",
+   "chave": "traffic_density",
+   "fonte": "crates/larp-game/src/settings.rs:563"
+  },
+  {
+   "env": "LARP_SHADOW_LIFT",
+   "chave": "shadow_lift",
+   "fonte": "crates/larp-game/src/settings.rs:664"
+  }
+ ],
+ "dinamicas_nao_listadas": [
+  "crates/larp-game/src/settings.rs:262"
+ ]
+}

@@ -125,7 +125,7 @@ fn baixa_verifica_e_joga() {
     // JOGAR: variável LARP_ herdada tem que sumir
     std::env::set_var("LARP_LIXO_HERDADO", "1");
     let jogo = rel.pasta.unwrap().join("game_scarlett_master.exe");
-    let pedido = jogar::Pedido { build: &info.pasta, jogo_exe: &jogo, raiz: &raiz, perfil: "leve", fsr4: false, threads: 40, ram_mb: Some(16_290), fabricante: 0x10DE, vram_mb: 8 * 1024, aquecer: false };
+    let pedido = jogar::Pedido { build: &info.pasta, jogo_exe: &jogo, raiz: &raiz, perfil: "leve", fsr4: false, hw: None, mod_menu: false, dred: false, threads: 40, ram_mb: Some(16_290), fabricante: 0x10DE, vram_mb: 8 * 1024, aquecer: false };
     let mut filho = jogar::iniciar(&pedido, &k.chaves(), "teste").unwrap();
     assert!(filho.wait().unwrap().success());
     let saida = std::fs::read_to_string(raiz.join("saves/larp-falso-saida.txt")).unwrap();
@@ -135,13 +135,15 @@ fn baixa_verifica_e_joga() {
     for esperado in [
         "LARP_FSR_VERSION=3".to_string(), // placa sem FSR 4 → cai para 3
         "LARP_DRAW_SCALE=0.7".to_string(), // leve = env-config2-rt
-        "LARP_SHARPENING=0".to_string(),
-        "LARP_UPSCALER_SCALE=quality".to_string(), // a queda de versão não mexe na escala
         "LARP_PRELOAD_THREADS=12".to_string(),
         format!("LARP_CACHE_DIR={}", raiz.join("cache").display()),
         format!("LARP_DATA_DIR={}", raiz.join("saves").display()),
     ] {
         assert!(linhas.contains(&esperado.as_str()), "falta {esperado}\n{saida}");
+    }
+    // o que tem linha no F10 (nitidez, escala, upscaler, limite de FPS...) vai para o settings.ini, nunca para o ambiente
+    for v in vblank_core::f10::variaveis_com_linha() {
+        assert!(!linhas.iter().any(|l| l.starts_with(&format!("{v}="))), "{v} tem linha no F10 e não pode ir no ambiente\n{saida}");
     }
     // o launcher nunca força a geração de quadros: com a variável no ambiente o larp trava a linha do menu dele
     {
@@ -375,7 +377,7 @@ fn le_os_shaders_e_o_motivo_da_queda_do_processo_de_verdade() {
     let exe = raiz.join("dump/game_scarlett_master.exe");
     std::fs::create_dir_all(raiz.join("dump")).unwrap();
     std::fs::write(&exe, b"x").unwrap();
-    let aq = jogar::Pedido { build: &info.pasta, jogo_exe: &exe, raiz: &raiz, perfil: "leve", fsr4: true, threads: 8, ram_mb: None, fabricante: 0, vram_mb: 8192, aquecer: true };
+    let aq = jogar::Pedido { build: &info.pasta, jogo_exe: &exe, raiz: &raiz, perfil: "leve", fsr4: true, hw: None, mod_menu: false, dred: false, threads: 8, ram_mb: None, fabricante: 0, vram_mb: 8192, aquecer: true };
     let mut f = jogar::iniciar(&aq, &k.chaves(), "x").unwrap();
     assert_eq!(sistema::rodando_em(&raiz.join("builds")), Some(f.id()), "launcher reaberto acha o jogo aberto");
     assert!(f.wait().unwrap().success());
@@ -428,7 +430,7 @@ fn save_em_gravacao_nunca_e_cortado() {
     std::fs::create_dir_all(raiz.join("dump")).unwrap();
     std::fs::write(&exe, b"x").unwrap();
     std::fs::write(raiz.join("saves/larp-falso-janela"), "1 0 0 4").unwrap();
-    let p = jogar::Pedido { build: &info.pasta, jogo_exe: &exe, raiz: &raiz, perfil: "leve", fsr4: true, threads: 8, ram_mb: None, fabricante: 0, vram_mb: 8192, aquecer: false };
+    let p = jogar::Pedido { build: &info.pasta, jogo_exe: &exe, raiz: &raiz, perfil: "leve", fsr4: true, hw: None, mod_menu: false, dred: false, threads: 8, ram_mb: None, fabricante: 0, vram_mb: 8192, aquecer: false };
     let filho = jogar::iniciar(&p, &k.chaves(), "x").unwrap();
     let pid = filho.id();
     drop(filho); // o launcher fechou no meio da partida

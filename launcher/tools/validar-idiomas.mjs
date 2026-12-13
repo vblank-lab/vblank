@@ -12,7 +12,7 @@ const alvo = process.argv.slice(2).length ? process.argv.slice(2) : indice.map((
 const base = ler("pt-BR"), en = ler("en");
 const marc = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
 // O que nunca se traduz: se o inglês tem, a tradução também tem (mesma grafia).
-const INTOCAVEIS = ["vblank.lab", "Fluxer", "FPS", "FSR 4", "FSR 3", "FSR", "DirectX 12", "GPLv3", "Xbox", "PlayStation", "DualSense", "DualShock 4", "8BitDo", "DS4Windows", "Steam Input", "SDL3.dll", "joy.cpl", "WebView2", "gamecontrollerdb.txt", "game_scarlett_master.exe", "Win+R", "sysdm.cpl", "larp/gellhorn"];
+const INTOCAVEIS = ["vblank.lab", "Fluxer", "FPS", "FSR 4", "FSR 3", "FSR", "DirectX 12", "GPLv3", "Xbox", "PlayStation", "DualSense", "DualShock 4", "8BitDo", "DS4Windows", "Steam Input", "SDL3.dll", "joy.cpl", "WebView2", "gamecontrollerdb.txt", "game_scarlett_master.exe", "Win+R", "sysdm.cpl", "larp/gellhorn", "nvngx_dlss.dll", "nvngx_dlssg.dll", "MVFG", "Series S", "Series X", "Anti-Lag 2", "Reflex"];
 let ruins = 0;
 for (const l of alvo) {
   if (!existsSync(join(ui, "i18n", `${l}.json`))) { console.log(`${l}: arquivo não existe`); ruins++; continue; }

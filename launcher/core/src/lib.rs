@@ -16,14 +16,17 @@ pub mod espaco;
 pub mod erro;
 pub mod estado;
 pub mod extrair;
+pub mod f10;
 pub mod hash;
 pub mod idioma;
 pub mod instalacao;
 pub mod jogar;
 pub mod manifesto;
 pub mod memoria;
+pub mod padroes;
 pub mod pastas;
 pub mod perfis;
+pub mod personalizado;
 pub mod rede;
 pub mod sistema;
 

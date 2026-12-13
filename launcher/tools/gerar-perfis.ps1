@@ -33,7 +33,7 @@ foreach ($k in $todos['fiel'].Keys) {
 # do launch.ps1 oficial do larp (fixos)
 # a V124t/u já traz a correção do vidro no próprio larp: a variável de contorno sai do comum (e de qualquer perfil)
 $comum.Remove('LARP_AMD_GLASS_PREPASS')
-$comum['LARP_DS_TRIGGERS'] = '1'; $comum['LARP_PROMPTS'] = 'auto'; $comum['LARP_TRAINER'] = '1'
+$comum['LARP_DS_TRIGGERS'] = '1'; $comum['LARP_PROMPTS'] = 'auto';
 $perfis = foreach ($id in $todos.Keys) {
     $env = [ordered]@{}; foreach ($k in $todos[$id].Keys) { if (-not $comum.Contains($k)) { $env[$k] = $todos[$id][$k] } }
     [ordered]@{ id = $id; origem = $fontes[$id]; env = $env }
@@ -43,7 +43,7 @@ $doc = [ordered]@{
     versao     = (Get-Date -Format 'yyyy-MM-dd')
     nota       = 'Perfis = variáveis de ambiente do larp. fiel = config1 (1:1, mantém o ray tracing do console); leve = config2 (misto: ray tracing só onde aparece; placa sem ray tracing usa só truques, o programa escolhe pela placa); media/maxima ficam guardadas, fora da tela. Frame generation desligada; ray tracing nunca desligado inteiro.'
     # vira $true só na build que traz o menu de mods dentro do jogo; até lá o launcher não mostra a apresentação dele
-    menu_de_mods = $false
+    menu_de_mods = $true
     lancamento = [ordered]@{ exe = 'bin/larp.exe'; args = @('run', '{jogo_exe}', '--execute', '--console', 'series-s', '--', '-skipToIIS')
         # o options.ini da bancada (placa de 8 GB) usa stream_budget = 2500
         pouca_vram = [ordered]@{ abaixo_de_mb = 11500; args = @('--stream-budget', '2500') } }

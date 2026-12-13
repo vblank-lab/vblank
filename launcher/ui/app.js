@@ -17,11 +17,12 @@ async function lerIdiomas() {
   IDIOMAS.forEach((i) => { NOMES[i.codigo] = i.nome; if (i.rtl) RTL.add(i.codigo); });
 }
 // Só estes aparecem. Média e Máxima seguem nos dados e no núcleo (perfis.rs), escondidas até serem validadas.
-const LIBERADOS = ["fiel", "leve"]; // o mesmo de perfis::DISPONIVEIS no núcleo, que recusa os outros
+const LIBERADOS = ["fiel", "leve", "personalizado"]; // Fiel e Leve: perfis::DISPONIVEIS no núcleo; Personalizado: personalizado.rs
 const ORDEM = ["pasta", "dump", "completo", "build", "gpu", "upscaler", "disco", "memoria", "controle"];
 const SEM_ALARDE = ["upscaler", "controle"]; // informam, mas não viram "com avisos" na tela de início
 
 let dic = {}, reserva = {};
+let placaAvisada = false, placaGravada = false, guardadoVisto = false;
 let ini = null, conf = null, perfil = null, progresso = null, tentouAuto = false, jaAutojogou = false, abrindoJogo = false;
 let shaders = null; // { tipo, passo, inicio, total, pct } enquanto os shaders são montados
 const vel = { t: 0, bytes: 0, bps: 0, desde: 0 };
@@ -35,6 +36,7 @@ async function usarIdioma(l) {
   document.documentElement.lang = l;
   document.documentElement.dir = RTL.has(l) ? "rtl" : "ltr";
   document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+  document.querySelectorAll("[data-t-ph]").forEach((el) => el.setAttribute("placeholder", t(el.dataset.tPh)));
   document.querySelectorAll("[data-t-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.tAria)));
   $("#idiomaNome").textContent = NOMES[l] || l;
   desenharFaq();
@@ -69,6 +71,20 @@ function bip(tipo) {
     g.gain.exponentialRampToValueAtTime(0.0001, agora + 0.07);
     o.connect(g).connect(audio.destination); o.start(agora); o.stop(agora + 0.08);
   } catch (_) {}
+}
+function desenharOtim() {
+  const b = $("#otimBtn"), on = !!(conf && conf.otimizacoes_extras);
+  b.textContent = t(on ? "otim.ligado" : "otim.desligado");
+  b.setAttribute("aria-checked", String(on));
+}
+function desenharModMenu() {
+  desenharOtim();
+  const b = $("#modMenuBtn"), tem = !!(conf && conf.menu_mods);
+  b.hidden = !tem;
+  if (!tem) return;
+  const on = conf.mod_menu_ligado !== false;
+  b.textContent = t(on ? "modmenu.ligado" : "modmenu.desligado");
+  b.setAttribute("aria-checked", String(on));
 }
 function desenharSom() {
   const b = $("#somBtn");
@@ -196,10 +212,11 @@ function desenhar() {
   if (tela === "andamento") desenharAndamento();
   // antes de começar: a primeira vez demora, e quem fechou no meio não perdeu nada
   const pr = (conf.preparo || {})[perfil];
-  $("#prontoTxt").textContent = pr === "primeira" ? `${t("primeira.tit")}\n${junta("primeira.tempo", "primeira.mundo")}` : pr === "continua" ? `${t("continua.tit")}\n${junta("continua.txt", "primeira.mundo")}` : MOTIVOS[pr] ? `${t(MOTIVOS[pr])}\n${junta("refazer.tempo", "primeira.mundo")}` : "";
+  $("#prontoTxt").textContent = pr === "primeira" ? `${t("primeira.tit")}\n${junta("primeira.duas")}` : pr === "continua" ? `${t("continua.tit")}\n${junta("continua.txt", "primeira.mundo")}` : MOTIVOS[pr] ? `${t(MOTIVOS[pr])}\n${junta("refazer.tempo", "primeira.mundo")}` : "";
   const outra = conf.outra_placa ? t("placa.outra", { nome: conf.outra_placa }) : "";
   // com uma placa só não há o que escolher, e o nome fica em Detalhes
   $("#prontoPlaca").textContent = outra || (conf.gpu && conf.gpu.outras ? t("placa.usada", { nome: conf.gpu.nome }) : "");
+  desenharDetectado();
   if (tela === "jogando") {
     $("#jogPlaca").textContent = outra;
     const d = item("build").dados;
@@ -240,6 +257,30 @@ function desenharPasso(p) {
   if (tinhaFoco) box.firstElementChild.focus();
 }
 
+// "Detectamos: <placa> · <processador>. Já deixamos o melhor para o seu PC." + selos de "ainda não testado" + aviso de placa trocada
+function textoDetectado() {
+  const d = conf && conf.detectado;
+  if (!d) return "";
+  if (!d.placa) return t("det.linha_sem_placa");
+  return d.processador ? t("det.linha", { placa: d.placa, cpu: d.processador }) : t("det.linha_sem_cpu", { placa: d.placa });
+}
+function desenharDetectado() {
+  const d = conf && conf.detectado;
+  // com o texto comprido do preparo no alto, o bloco de "Detectamos" desce para baixo do seletor (nunca encosta na barra)
+  const meta = document.querySelector(".meta"), longo = !!(conf && conf.preparo && conf.preparo[perfil]);
+  const alvo = document.querySelector(longo ? '[data-id="pronto"] .baixo' : '[data-id="pronto"] .alto');
+  if (meta && alvo && meta.parentElement !== alvo) alvo.append(meta);
+  $("#detectado").textContent = textoDetectado();
+  const nt = d ? (d.selo_placa && d.selo_cpu ? t("det.selo.ambos") : d.selo_placa ? t("det.selo.placa") : d.selo_cpu ? t("det.selo.cpu") : "") : "";
+  const selos = d ? [nt, d.outras > 0 && t("det.outras")].filter(Boolean) : [];
+  $("#detSelos").textContent = selos.join(" "); $("#detSelos").hidden = !selos.length;
+  const troca = d && d.trocou && !placaAvisada;
+  $("#detAviso").hidden = !troca;
+  if (troca) $("#detAvisoTxt").textContent = t(d.escolhas_voltaram ? "det.trocou_voltou" : "det.trocou");
+  else if (d && !d.trocou && !placaGravada) { placaGravada = true; api.invoke("placa_vista"); } // primeira vez: guarda a placa de agora
+  if ($("#persDetectado")) $("#persDetectado").textContent = textoDetectado();
+  $("#guardadoAviso").hidden = !(conf && conf.guardado) || guardadoVisto || !$("#detAviso").hidden; // um aviso por vez
+}
 function desenharQualidade() {
   const box = $("#qualidade");
   if (!box.childElementCount) {
@@ -258,6 +299,7 @@ function desenharQualidade() {
     o.firstElementChild.textContent = t(`qual.${o.dataset.id}.nome`);
   });
   $("#qualDesc").textContent = t(`qual.${perfil}.desc`);
+  $("#persBtn").hidden = perfil !== "personalizado";
 }
 function escolher(id) {
   if (id === perfil) return;
@@ -277,7 +319,7 @@ function desenharAndamento() {
   if (shaders) {
     const p = shaders.passo || {};
     tit = t("shaders.titulo");
-    txt = shaders.aviso === "continua" ? junta("continua.txt", "primeira.mundo") : MOTIVOS[shaders.aviso] ? junta(MOTIVOS[shaders.aviso], "refazer.tempo", "primeira.mundo") : shaders.tipo === "aquecer" ? t("shaders.aquecer") : junta("primeira.tempo", "primeira.mundo");
+    txt = shaders.aviso === "continua" ? junta("continua.txt", "primeira.mundo") : MOTIVOS[shaders.aviso] ? junta(MOTIVOS[shaders.aviso], "refazer.tempo", "primeira.mundo") : shaders.tipo === "aquecer" ? junta("shaders.aquecer") : junta("primeira.duas", "primeira.janela");
     if (conf.outra_placa) txt = `${t("placa.outra", { nome: conf.outra_placa })}\n${txt}`; // quem espera o preparo precisa saber já
     if (p.fase === "montando" && shaders.custo) {
       if (shaders.pct > 0) pct = shaders.pct; // nos primeiros segundos a lista ainda está chegando
@@ -570,6 +612,198 @@ function abrirIdiomas() {
   abrirPainel($("#painelIdioma"), grade.querySelector('[aria-current="true"]') || grade.firstElementChild);
 }
 
+// ---------------------------------------------------------------- Personalizado
+// O núcleo (personalizado.rs) decide tudo: o que está disponível, o motivo de cada opção apagada, os selos e os avisos.
+// Aqui só se desenha e se manda a escolha de volta; nada de regra duplicada.
+let pers = null, persMais = false;
+const PERS_FRENTE = ["upscaler", "qualidade", "fg", "gerador", "fps", "rt"];
+const PERS_MAIS = ["console", "resolucao", "reflex", "antilag2", "mfg"];
+const PADRAO_PERS = { console: "series-s", resolucao: "auto", upscaler: "auto", qualidade: "auto", fps: "auto", fg: "off", gerador: "auto", rt: true, reflex: "auto", antilag2: "auto", mfg: false };
+// nomes que não se traduzem (marcas e medidas); o resto vem do dicionário
+const NOME_FIXO = { dlss: "DLSS", fsr4: "FSR 4", fsr3: "FSR 3", fsr: "FSR", mvfg: "MVFG", "series-s": "Series S", "series-x": "Series X", "4k": "4K", "720p": "720p", "936p": "936p", "1080p": "1080p", "1440p": "1440p", "3440x1440": "3440x1440", "5120x1440": "5120x1440" };
+function nomeOpcao(linha, id) {
+  if (NOME_FIXO[id] && !(linha === "gerador" && id === "auto")) return NOME_FIXO[id];
+  if (/^\d+x?$/.test(id)) return id;
+  return t(`pers.op.${id}`);
+}
+function campoPers(linha, id) { // o valor da escolha, no formato que o núcleo guarda
+  return linha === "rt" || linha === "mfg" ? id === "on" : id;
+}
+async function mandarPers(escolhas) {
+  pers = await api.invoke("personalizado_salvar", { escolhas });
+  desenharPers();
+}
+function escolherPers(linha, id) {
+  mandarPers({ ...pers.escolhas, [linha]: campoPers(linha, id) });
+}
+function linhaPers(l) {
+  const el = document.createElement("div");
+  el.className = "pers-linha";
+  el.dataset.linha = l.id;
+  const nome = document.createElement("p"), desc = document.createElement("p"), grupo = document.createElement("div"), motivo = document.createElement("p");
+  nome.className = "pers-nome"; nome.textContent = t(`pers.${l.id}.nome`);
+  desc.className = "pers-desc"; desc.textContent = t(`pers.${l.id}.desc`);
+  grupo.className = "pers-opcoes"; grupo.setAttribute("role", "radiogroup"); grupo.setAttribute("aria-label", nome.textContent);
+  motivo.className = "pers-motivo"; motivo.setAttribute("aria-live", "polite");
+  const primeiroApagado = l.opcoes.find((o) => !o.ok);
+  const resumo = () => { motivo.textContent = primeiroApagado ? `${nomeOpcao(l.id, primeiroApagado.id)}: ${t(primeiroApagado.motivo)}` : ""; };
+  resumo();
+  for (const o of l.opcoes) {
+    const b = document.createElement("button");
+    b.className = "f btn pers-op";
+    b.setAttribute("role", "radio");
+    b.dataset.id = o.id;
+    b.setAttribute("aria-checked", String(o.id === l.escolhido));
+    if (!o.ok) b.setAttribute("aria-disabled", "true");
+    const txt = document.createElement("span");
+    txt.textContent = nomeOpcao(l.id, o.id);
+    b.append(txt);
+    if (o.recomendado) { const r = document.createElement("i"); r.className = "pers-tag"; r.textContent = t("pers.recomendado"); b.append(r); }
+    if (o.selo) { const s = document.createElement("i"); s.className = "pers-tag teste"; s.textContent = t("pers.selo.teste"); b.append(s); }
+    const dizer = () => { motivo.textContent = o.ok ? (primeiroApagado ? `${nomeOpcao(l.id, primeiroApagado.id)}: ${t(primeiroApagado.motivo)}` : "") : `${nomeOpcao(l.id, o.id)}: ${t(o.motivo)}`; };
+    b.addEventListener("focus", dizer);
+    b.addEventListener("mouseenter", dizer);
+    b.addEventListener("click", () => { if (o.ok) escolherPers(l.id, o.id); else dizer(); });
+    grupo.append(b);
+  }
+  el.append(nome, desc, grupo, motivo);
+  return el;
+}
+function desenharPers() {
+  if (!pers) return;
+  $("#persDetectado").textContent = textoDetectado();
+  const foco = document.activeElement, guarda = foco && foco.closest && foco.closest("#painelPers") ? [foco.closest(".pers-linha")?.dataset.linha, foco.dataset.id, foco.id] : null;
+  const por = Object.fromEntries(pers.linhas.map((l) => [l.id, l]));
+  // "começar de": Fiel ou Leve
+  const partir = document.createElement("div");
+  const pn = document.createElement("p"), pd = document.createElement("p"), pg = document.createElement("div");
+  pn.className = "pers-nome"; pn.textContent = t("pers.partir.nome");
+  pd.className = "pers-desc"; pd.textContent = t("pers.partir.desc");
+  pg.className = "pers-opcoes"; pg.setAttribute("role", "radiogroup"); pg.setAttribute("aria-label", pn.textContent);
+  for (const id of ["fiel", "leve"]) {
+    const b = document.createElement("button");
+    b.className = "f btn pers-op"; b.setAttribute("role", "radio"); b.dataset.id = id; b.dataset.partir = "1";
+    b.setAttribute("aria-checked", String(pers.escolhas.partir_de === id));
+    b.textContent = t(`qual.${id}.nome`);
+    b.addEventListener("click", () => mandarPers({ ...pers.escolhas, partir_de: id }));
+    pg.append(b);
+  }
+  partir.append(pn, pd, pg);
+  $("#persPartir").replaceChildren(...partir.childNodes);
+  $("#persFrente").replaceChildren(...PERS_FRENTE.filter((id) => por[id] && por[id].visivel).map((id) => linhaPers(por[id])));
+  $("#persMaisLinhas").replaceChildren(...PERS_MAIS.filter((id) => por[id] && por[id].visivel).map((id) => linhaPers(por[id])));
+  $("#persMaisLinhas").hidden = !persMais;
+  const mais = $("#persMais");
+  mais.textContent = t(persMais ? "pers.menos" : "pers.mais");
+  mais.setAttribute("aria-expanded", String(persMais));
+  $("#persAv").textContent = t(avAberto ? "pers.av.fechar" : "pers.av.abrir");
+  $("#persAv").setAttribute("aria-expanded", String(avAberto));
+  $("#persAvBox").hidden = !avAberto;
+  $("#persAvDesc").textContent = t("pers.av.desc");
+  const avisos = pers.avisos.map((k) => { const p = document.createElement("p"); p.className = "pers-aviso"; p.textContent = t(k); return p; });
+  if (pers.pouco_testada) { const p = document.createElement("p"); p.className = "pers-aviso"; p.textContent = t("pers.pouco_testada"); avisos.push(p); }
+  $("#persAvisos").replaceChildren(...avisos);
+  if (guarda) { // o foco volta para o mesmo botão (a tela foi redesenhada)
+    const [linha, id, idEl] = guarda;
+    const alvo = idEl ? document.getElementById(idEl) : (linha ? document.querySelector(`#painelPers [data-linha="${linha}"] [data-id="${id}"]`) : document.querySelector(`#painelPers [data-partir][data-id="${id}"]`));
+    (alvo || $("#persMais")).focus({ preventScroll: true });
+  }
+}
+// ---------------------------------------------------------------- opções avançadas: as linhas do F10 do jogo
+// A lista (grupos, nomes, valores e textos de ajuda do próprio larp) é gerada do código dele por tools/gerar-f10-avancadas.mjs.
+let avDados = null, av = null, avAberto = false, avBusca = "";
+const avGrupos = new Set();
+function txtLarp(o) { // texto do larp no idioma de agora; sem tradução do larp, inglês
+  if (!o) return "";
+  const l = document.documentElement.lang || "en", base = l.split("-")[0];
+  const chinês = base === "zh" ? (/-(TW|HK|MO|Hant)/.test(l) ? "zh-TW" : "zh-CN") : null;
+  return o[l] || (chinês && o[chinês]) || o[base] || o.en || "";
+}
+const chaveAv = (l) => (l.arquivo === "menu_style.ini" ? "menu:" : "") + l.chave;
+const igualAv = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase() || (a !== "" && b !== "" && !isNaN(a) && !isNaN(b) && Number(a) === Number(b));
+function semRt(l) { return av && av.sem_rt && (l.chave.startsWith("rt_") || l.chave === "bvh_quality"); }
+function indiceAv(l) {
+  const v = av.atual[chaveAv(l)] ?? "default";
+  const i = l.valores.findIndex((x) => igualAv(x.id, v));
+  return i < 0 ? 0 : i;
+}
+async function definirAv(l, id) {
+  av = await api.invoke("personalizado_definir", { chave: chaveAv(l), valor: id });
+  desenharAv(true);
+}
+function linhaAv(l) {
+  const el = document.createElement("div");
+  el.className = "av-linha"; el.dataset.chave = chaveAv(l);
+  const i = indiceAv(l), rec = av.recomendado[chaveAv(l)] ?? "default";
+  const mudou = av.mudados.includes(chaveAv(l)), apagada = semRt(l);
+  const nome = document.createElement("p"), ajuda = document.createElement("p"), ctl = document.createElement("div"), motivo = document.createElement("p");
+  nome.className = "pers-nome"; nome.textContent = txtLarp(l.rotulo) || l.chave;
+  if (mudou) { const m = document.createElement("i"); m.className = "pers-tag"; m.textContent = t("pers.av.mudou"); nome.append(" ", m); }
+  if (l.nao_testada) { const m = document.createElement("i"); m.className = "pers-tag teste"; m.textContent = t("pers.av.nao_testada"); nome.append(" ", m); }
+  ajuda.className = "pers-desc"; ajuda.textContent = txtLarp(l.ajuda);
+  ctl.className = "av-ctl"; ctl.setAttribute("role", "group"); ctl.setAttribute("aria-label", nome.firstChild.textContent);
+  const passo = (d) => { const n = (i + d + l.valores.length) % l.valores.length; definirAv(l, String(l.valores[n].id)); };
+  const ante = document.createElement("button"), prox = document.createElement("button"), val = document.createElement("span"), volta = document.createElement("button");
+  ante.className = prox.className = "f btn av-passo"; ante.textContent = document.documentElement.dir === "rtl" ? "›" : "‹"; prox.textContent = document.documentElement.dir === "rtl" ? "‹" : "›";
+  ante.setAttribute("aria-label", t("pers.av.anterior")); prox.setAttribute("aria-label", t("pers.av.proximo"));
+  val.className = "av-valor"; val.setAttribute("aria-live", "polite");
+  const atual = l.valores[i];
+  // "padrão" não diz o valor: onde o launcher conhece o que vai valer, mostra o valor; senão, "Padrão do jogo"
+  const real = atual.id === "default" ? l.valores.find((x) => x.id !== "default" && igualAv(x.id, rec)) : null;
+  val.textContent = real ? (txtLarp(real.rotulo) || real.id) : atual.id === "default" ? t("pers.av.padrao_jogo") : (txtLarp(atual.rotulo) || atual.id);
+  if (igualAv(atual.id, rec)) { const r = document.createElement("i"); r.className = "pers-tag"; r.textContent = t("pers.recomendado"); val.append(" ", r); }
+  volta.className = "f btn"; volta.textContent = t("pers.av.voltar_linha"); volta.hidden = !mudou;
+  if (apagada) { for (const b of [ante, prox]) b.setAttribute("aria-disabled", "true"); motivo.textContent = t("pers.motivo.sem_rt"); }
+  else { ante.addEventListener("click", () => passo(-1)); prox.addEventListener("click", () => passo(1)); }
+  volta.addEventListener("click", () => definirAv(l, null));
+  motivo.className = "pers-motivo";
+  ctl.append(ante, val, prox, volta);
+  el.append(nome, ajuda, ctl, motivo);
+  return el;
+}
+function desenharAv(manter) {
+  if (!avDados || !av) return;
+  const q = avBusca.trim().toLowerCase(), foco = manter && document.activeElement && document.activeElement.closest && document.activeElement.closest(".av-linha")?.dataset.chave;
+  const quais = (g) => g.secoes.flatMap((s) => s.linhas.map((l) => [s, l])).filter(([, l]) => !q || `${txtLarp(l.rotulo)} ${l.chave} ${txtLarp(l.ajuda)}`.toLowerCase().includes(q));
+  const lista = document.createDocumentFragment();
+  let total = 0;
+  for (const g of avDados.grupos) {
+    const linhas = quais(g);
+    if (!linhas.length) continue;
+    total += linhas.length;
+    const aberto = q ? true : avGrupos.has(g.id);
+    const cab = document.createElement("button");
+    cab.className = "f btn av-grupo"; cab.setAttribute("aria-expanded", String(aberto)); cab.dataset.grupo = g.id;
+    cab.textContent = `${txtLarp(g.nome) || g.id} (${linhas.length})`;
+    cab.addEventListener("click", () => { if (avGrupos.has(g.id)) avGrupos.delete(g.id); else avGrupos.add(g.id); desenharAv(); });
+    lista.append(cab);
+    if (!aberto) continue;
+    let ultima = null;
+    for (const [s, l] of linhas) {
+      if (s.id !== ultima && g.secoes.length > 1) { const h = document.createElement("p"); h.className = "av-secao"; h.textContent = txtLarp(s.nome) || s.id; lista.append(h); }
+      ultima = s.id;
+      lista.append(linhaAv(l));
+    }
+  }
+  $("#persAvLista").replaceChildren(lista);
+  $("#persAvContagem").textContent = total ? t("pers.av.contagem", { n: total }) : t("pers.av.nenhuma");
+  if (foco) document.querySelector(`#persAvLista [data-chave="${CSS.escape(foco)}"] .av-passo`)?.focus({ preventScroll: true });
+}
+async function abrirAvancadas() {
+  if (!avDados) avDados = await (await fetch("f10-avancadas.json")).json();
+  av = await api.invoke("personalizado_avancadas");
+  desenharPers();
+  desenharAv();
+}
+async function abrirPers() {
+  pers = await api.invoke("personalizado_painel", { escolhas: null });
+  persMais = false; avAberto = false;
+  desenharPers();
+  const p = $("#painelPers");
+  p.addEventListener("fechou", () => conferir(), { once: true }); // o preparo de shaders pode ter mudado
+  abrirPainel(p, $("#fecharPers"));
+}
+
 // ---------------------------------------------------------------- navegação (setas, D-pad, analógico)
 function focaveis() {
   const raiz = painel || $("#janela");
@@ -604,7 +838,7 @@ function mover(dir) {
     if (painel) melhor.scrollIntoView({ block: "nearest", behavior: suave });
     bip("mover");
   } else if (painel && !horizontal) {
-    painel.querySelector("#detCorpo")?.scrollBy({ top: (dir === "baixo" ? 0.5 : -0.5) * innerHeight, behavior: suave });
+    painel.querySelector(".det-corpo")?.scrollBy({ top: (dir === "baixo" ? 0.5 : -0.5) * innerHeight, behavior: suave });
   }
 }
 function confirmar() {
@@ -652,6 +886,7 @@ function desenharDicaMenu() {
 let apresentou = false;
 function desenharMenuMods() {
   const tem = !!(conf && conf.menu_mods);
+  desenharModMenu();
   $("#menuBtn").hidden = !tem;
   desenharDicaMenu();
   // a primeira vez abre sozinha, uma vez só, quando o início está calmo; depois é só pelo botão do rodapé
@@ -754,10 +989,22 @@ async function iniciar() {
   $("#novidadesBtn").addEventListener("click", () => abrirDetalhes());
   $("#menuBtn").addEventListener("click", () => Apresenta.abrir());
   $("#fecharDetalhes").addEventListener("click", fecharPainel);
+  $("#persBtn").addEventListener("click", abrirPers);
+  $("#guardadoOk").addEventListener("click", () => { guardadoVisto = true; api.invoke("guardado_visto"); desenharDetectado(); });
+  $("#detOk").addEventListener("click", () => { placaAvisada = true; api.invoke("placa_vista"); desenharDetectado(); });
+  $("#fecharPers").addEventListener("click", fecharPainel);
+  $("#persPronto").addEventListener("click", fecharPainel);
+  $("#persMais").addEventListener("click", () => { persMais = !persMais; desenharPers(); });
+  $("#persReset").addEventListener("click", async () => { pers = await api.invoke("personalizado_voltar", { chave: null }); av = await api.invoke("personalizado_avancadas"); desenharPers(); desenharAv(); }); // as rápidas e as avançadas
+  $("#persAv").addEventListener("click", () => { avAberto = !avAberto; if (avAberto) abrirAvancadas(); else desenharPers(); });
+  $("#persBusca").addEventListener("input", (e) => { avBusca = e.target.value; desenharAv(); });
+  $("#persAvTudo").addEventListener("click", async () => { pers = await api.invoke("personalizado_voltar", { chave: null }); av = await api.invoke("personalizado_avancadas"); desenharPers(); desenharAv(); });
   $("#veu").addEventListener("click", fecharPainel);
   $("#minimizar").addEventListener("click", () => janelaTauri && janelaTauri.minimize());
   $("#maximizar").addEventListener("click", () => janelaTauri && janelaTauri.toggleMaximize());
   $("#fechar").addEventListener("click", () => janelaTauri && janelaTauri.close());
+  $("#otimBtn").addEventListener("click", async () => { const on = !conf.otimizacoes_extras; conf.otimizacoes_extras = on; await chamar("otimizacoes_extras_ligar", { ligado: on }); desenharOtim(); bip("ok"); });
+  $("#modMenuBtn").addEventListener("click", async () => { const on = !(conf.mod_menu_ligado !== false); conf.mod_menu_ligado = on; await chamar("mod_menu_ligar", { ligado: on }); desenharModMenu(); bip("ok"); });
   $("#somBtn").addEventListener("click", () => { somLigado = !somLigado; localStorage.setItem("vblank.som", somLigado ? "1" : "0"); desenharSom(); bip("ok"); });
   $("#fluxer").addEventListener("click", () => api.invoke("abrir_comunidade"));
   $("#mudarRaiz").addEventListener("click", async () => { try { await chamar("mudar_raiz"); } catch (_) {} conferir(); });

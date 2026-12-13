@@ -109,6 +109,69 @@ pub fn fsr4_disponivel(fabricante: u32, nome: &str) -> bool {
     false
 }
 
+/// O processador: o nome que ele mesmo informa e o fabricante. Só para mostrar e para os testes; nenhuma escolha do
+/// launcher depende dele (as correções do larp para processador Intel só agem quando a instrução falta).
+#[derive(Debug, Clone, Serialize, Default, PartialEq)]
+pub struct Cpu {
+    pub nome: String,
+    /// "amd", "intel" ou "outro"
+    pub fabricante: String,
+}
+
+/// Limpa o nome de marca do processador: tira "(R)", "(TM)", "CPU @ 3.40GHz" e espaços repetidos.
+pub fn nome_curto_cpu(bruto: &str) -> String {
+    let mut s = bruto.replace("(R)", "").replace("(TM)", "").replace("(tm)", "").replace("(r)", "");
+    s = s.replace(" CPU ", " ");
+    if let Some(i) = s.find(" @ ") {
+        s.truncate(i);
+    }
+    for tira in ["Processor"] {
+        s = s.replace(tira, "");
+    }
+    // "8-Core", "12-Core"...
+    let palavras: Vec<&str> = s.split_whitespace().filter(|p| !p.ends_with("-Core")).collect();
+    palavras.join(" ")
+}
+
+/// Fabricante a partir da sequência do `cpuid`.
+pub fn fabricante_cpu(id: &str) -> &'static str {
+    match id {
+        "AuthenticAMD" => "amd",
+        "GenuineIntel" => "intel",
+        _ => "outro",
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[allow(unused_unsafe)] // `__cpuid` é segura nas versões novas do Rust e `unsafe` nas antigas
+pub fn cpu() -> Cpu {
+    use std::arch::x86_64::__cpuid;
+    // SAFETY: `cpuid` existe em todo x86-64; as folhas 0 e 0x80000002..4 são padrão.
+    unsafe {
+        let r0 = __cpuid(0);
+        let mut id = Vec::with_capacity(12);
+        for r in [r0.ebx, r0.edx, r0.ecx] {
+            id.extend_from_slice(&r.to_le_bytes());
+        }
+        let id = String::from_utf8_lossy(&id).to_string();
+        let mut nome = Vec::with_capacity(48);
+        if __cpuid(0x8000_0000).eax >= 0x8000_0004 {
+            for leaf in 0x8000_0002..=0x8000_0004u32 {
+                let r = __cpuid(leaf);
+                for x in [r.eax, r.ebx, r.ecx, r.edx] {
+                    nome.extend_from_slice(&x.to_le_bytes());
+                }
+            }
+        }
+        let bruto = String::from_utf8_lossy(&nome).trim_end_matches('\0').trim().to_string();
+        Cpu { nome: nome_curto_cpu(&bruto), fabricante: fabricante_cpu(&id).to_string() }
+    }
+}
+#[cfg(not(target_arch = "x86_64"))]
+pub fn cpu() -> Cpu {
+    Cpu::default()
+}
+
 /// Controle de jogo conectado (só informativo: o próprio jogo troca entre teclado/mouse e
 /// controle em tempo real; o launcher nunca pede para escolher).
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
@@ -496,6 +559,20 @@ mod testes {
         assert_eq!(juntar_controles(true, &[SONY]), Controle::Playstation);
         assert_eq!(juntar_controles(false, &[0x057E]), Controle::Generico);
         let _ = controle(); // não pode quebrar na máquina real
+    }
+
+    #[test]
+    fn nomes_de_processador_ficam_curtos() {
+        assert_eq!(nome_curto_cpu("Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz"), "Intel Xeon E5-2680 v4");
+        assert_eq!(nome_curto_cpu("AMD Ryzen 7 5800X 8-Core Processor            "), "AMD Ryzen 7 5800X");
+        assert_eq!(nome_curto_cpu("12th Gen Intel(R) Core(TM) i5-12400F"), "12th Gen Intel Core i5-12400F");
+        assert_eq!((fabricante_cpu("AuthenticAMD"), fabricante_cpu("GenuineIntel"), fabricante_cpu("x")), ("amd", "intel", "outro"));
+    }
+
+    #[test]
+    fn o_processador_deste_pc_tem_nome() {
+        let c = cpu();
+        assert!(!c.nome.is_empty() && ["amd", "intel", "outro"].contains(&c.fabricante.as_str()), "{c:?}");
     }
 
     #[test]

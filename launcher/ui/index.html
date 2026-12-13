@@ -46,14 +46,24 @@
   <!-- uma tela por vez: em cima do horizonte, o que está acontecendo; embaixo, o que fazer -->
   <main>
     <section class="tela" data-id="pronto">
-      <div class="alto"><h1 class="nome">vblank.lab</h1><p class="texto" id="prontoTxt"></p></div>
+      <div class="alto"><h1 class="nome">vblank.lab</h1><p class="texto" id="prontoTxt"></p>
+        <div class="meta">
+          <p class="qual-desc det-linha" id="detectado"></p>
+          <p class="qual-desc det-atalhos" id="atalhos" data-t="atalhos"></p>
+          <p class="qual-desc det-selo" id="detSelos" hidden></p>
+          <p class="qual-desc dica-menu" id="dicaMenu" hidden></p>
+        </div></div>
       <div class="baixo">
         <button class="f principal" id="jogar" data-t="jogar"></button>
         <div class="f qualidade" id="qualidade" role="radiogroup" tabindex="0" data-t-aria="qual.titulo"></div>
         <p class="qual-desc" id="qualDesc" aria-live="polite"></p>
+        <button class="f btn" id="persBtn" data-t="pers.abrir" hidden></button>
+        <div class="det-avisos">
+        <div class="det-aviso" id="detAviso" hidden><p id="detAvisoTxt"></p><button class="f btn" id="detOk" data-t="det.ok"></button></div>
+        <div class="det-aviso" id="guardadoAviso" hidden><p data-t="f10.guardado"></p><button class="f btn" id="guardadoOk" data-t="det.ok"></button></div>
+        </div>
         <p class="qual-desc" id="prontoPlaca"></p>
-        <p class="qual-desc dica-menu" id="dicaMenu" hidden></p>
-      </div>
+              </div>
     </section>
 
     <section class="tela" data-id="passo">
@@ -111,6 +121,9 @@
         <button class="f btn" data-abrir="logs" data-t="avancado.abrir_logs"></button>
         <button class="f btn" id="mudarRaiz" data-t="acao.mudar"></button>
         <button class="f btn" id="somBtn" role="switch" aria-checked="false"></button>
+        <button class="f btn" id="modMenuBtn" role="switch" aria-checked="true" hidden></button>
+        <button class="f btn" id="otimBtn" role="switch" aria-checked="true" aria-describedby="otimDica"></button>
+        <p class="det-txt" id="otimDica" data-t="otim.dica"></p>
       </div>
       <p class="det-txt" id="infoGpu"></p>
       <p class="det-txt" data-t="avancado.fsr"></p>
@@ -118,6 +131,31 @@
     <section><h3 class="det-sub" data-t="faq.titulo"></h3><div class="faq" id="faq"></div></section>
     <section><h3 class="det-sub" id="tRegistro" data-t="detalhes.registro"></h3><pre class="log f" id="log" tabindex="0"></pre></section>
     <p class="det-txt"><span data-t="rodape.credito"></span><br><button class="f link" id="fluxer" data-t="rodape.comunidade"></button></p>
+  </div>
+</aside>
+
+<!-- Personalizado: uma linha por opção, com nome, frase curta e as escolhas lado a lado; o resto fica em "Mais opções" -->
+<aside class="detalhes pers" id="painelPers" role="dialog" aria-modal="true" aria-labelledby="tPers" inert>
+  <header class="det-topo">
+    <h2 class="det-tit" id="tPers" data-t="pers.titulo"></h2>
+    <button class="f btn-x" id="fecharPers" data-t-aria="detalhes.fechar"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"/></svg></button>
+  </header>
+  <div class="det-corpo" id="persCorpo">
+    <p class="pers-aviso" id="persDetectado"></p>
+    <div class="pers-linha" id="persPartir"></div>
+    <div id="persFrente"></div>
+    <button class="f btn pers-mais" id="persMais" aria-expanded="false"></button>
+    <div id="persMaisLinhas" hidden></div>
+    <button class="f btn pers-mais" id="persAv" aria-expanded="false" aria-controls="persAvBox"></button>
+    <div id="persAvBox" hidden>
+      <p class="pers-desc" id="persAvDesc"></p>
+      <input class="f pers-busca" id="persBusca" type="search" autocomplete="off" spellcheck="false" data-t-aria="pers.av.busca" data-t-ph="pers.av.busca">
+      <p class="pers-aviso" id="persAvContagem" aria-live="polite"></p>
+      <div id="persAvLista"></div>
+      <button class="f btn" id="persAvTudo" data-t="pers.av.voltar_tudo"></button>
+    </div>
+    <div id="persAvisos"></div>
+    <div class="linha-btns"><button class="f btn" id="persReset" data-t="pers.voltar_recomendado"></button><button class="f btn" id="persPronto" data-t="pers.pronto"></button></div>
   </div>
 </aside>
 

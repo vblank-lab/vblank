@@ -19,7 +19,7 @@
 
 A primeira abertura monta os shaders e pode levar de 10 a 40 minutos, ou mais em PCs lentos. As próximas são rápidas.
 
-**É a primeira versão, ainda em teste.** Só foi testada na nossa máquina de referência (AMD RX 6600M). Defeitos conhecidos: pontilhado e rastro atrás de carros em movimento, e imagem repetida embaixo do carro com a geração de quadros ligada (**F11** liga e desliga; começa desligada).
+**Ainda em teste.** Novidades da build 0.2.0: menu de mods dentro do jogo (**F4**, ou **LB + RB + Menu** no controle) e DLSS nas placas NVIDIA RTX. A nossa máquina de referência é uma AMD RX 6600M; em NVIDIA ainda estamos começando a testar. Defeitos conhecidos: pontilhado e rastro atrás de carros em movimento, e imagem repetida embaixo do carro com a geração de quadros ligada (**F11** liga e desliga; começa desligada).
 
 Mais detalhes em [launcher/README.md](launcher/README.md). O código-fonte da build vai junto em cada [release](https://github.com/vblank-lab/vblank/releases).
 

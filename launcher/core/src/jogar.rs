@@ -6,6 +6,7 @@ use crate::assinatura::Chaves;
 use crate::caminho::relativo_seguro;
 use crate::instalacao::conferir_build;
 use crate::perfis::Perfis;
+use crate::personalizado::Aplicado;
 use crate::{Erro, Res};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -17,6 +18,8 @@ pub struct Pedido<'a> {
     pub raiz: &'a Path,
     pub perfil: &'a str,
     pub fsr4: bool,
+    /// a placa e os arquivos da NVIDIA que existem: o padrão do upscaler vem daí (`padroes`); `None` = só `fsr4`
+    pub hw: Option<&'a crate::personalizado::Hardware>,
     pub threads: usize,
     /// RAM instalada em MB (`None`: não deu para ler)
     pub ram_mb: Option<u64>,
@@ -26,6 +29,16 @@ pub struct Pedido<'a> {
     /// rodada de aquecimento (`LARP_PRELOAD=1`): o larp monta os shaders que rodadas anteriores
     /// listaram, grava no cache e sai sozinho antes de qualquer entrada
     pub aquecer: bool,
+    /// a build traz o menu de mods e a pessoa não o desligou: `LARP_MOD_MENU=1` (o menu fica fechado até ela abrir)
+    pub mod_menu: bool,
+    /// a abertura anterior terminou com erro: liga o relatório de falhas do driver (`LARP_D3D12_DRED=1`) para o relatório servir
+    pub dred: bool,
+}
+
+/// O relatório de falhas do driver na próxima abertura: só depois de um fechamento com erro; uma sessão que terminou
+/// bem desliga.
+pub fn dred_depois(codigo_de_saida: i32) -> bool {
+    codigo_de_saida != 0
 }
 
 /// O que fazer com o cache de shaders antes de jogar (`<raiz>\cache`, um só para todas as builds:
@@ -364,21 +377,42 @@ fn threads_de(p: &Pedido) -> usize {
 
 /// Monta o plano de execução sem rodar nada (testável).
 pub fn planejar(p: &Pedido, perfis: &Perfis, carimbo: &str) -> Res<Plano> {
+    planejar_com(p, perfis, carimbo, None)
+}
+
+/// Como `planejar`; com `pers` (perfil Personalizado) o ambiente e o console são os dele, e o resto é igual.
+pub fn planejar_com(p: &Pedido, perfis: &Perfis, carimbo: &str, pers: Option<&Aplicado>) -> Res<Plano> {
     let programa = p.build.join(relativo_seguro(&perfis.lancamento.exe)?);
     // o cache de shaders do driver da AMD parece ir pelo nome do programa: com outro nome, tudo é refeito
     if programa.file_name().is_none_or(|n| n != "larp.exe") {
         return Err(Erro::novo("build_corrompida", "o programa da build tem de se chamar larp.exe"));
     }
     let jogo = p.jogo_exe.to_string_lossy().to_string();
-    let args = perfis
+    let mut args: Vec<String> = perfis
         .lancamento
         .args_para(p.vram_mb)
         .into_iter()
         .map(|a| if a == "{jogo_exe}" { jogo.clone() } else { a })
         .collect();
-    let mut env = perfis.env_de(p.perfil, p.fsr4)?;
+    if let Some(a) = pers {
+        // o console do Personalizado troca o valor que vem depois de `--console`
+        if let Some(i) = args.iter().position(|x| x == "--console") {
+            if let Some(v) = args.get_mut(i + 1) {
+                *v = a.console.clone();
+            }
+        }
+    }
+    // o que tem linha no F10 do jogo vai para o settings.ini (`ini_desejado`), nunca para o ambiente: com a variável
+    // no ambiente o larp trava a linha
+    let (mut env, _) = crate::f10::dividir(&env_bruto(p.perfil, p.fsr4, p.hw, perfis, pers)?);
     let bin = programa.parent().unwrap_or(p.build).to_path_buf();
     let s = |x: PathBuf| x.to_string_lossy().to_string();
+    if p.mod_menu {
+        env.insert("LARP_MOD_MENU".into(), "1".into());
+    }
+    if p.dred {
+        env.insert("LARP_D3D12_DRED".into(), "1".into());
+    }
     env.insert("LARP_CACHE_DIR".into(), s(p.raiz.join("cache")));
     env.insert("LARP_DATA_DIR".into(), s(p.raiz.join("saves")));
     env.insert("LARP_DLSS_PATH".into(), s(bin.join("dlss")));
@@ -391,13 +425,51 @@ pub fn planejar(p: &Pedido, perfis: &Perfis, carimbo: &str) -> Res<Plano> {
     Ok(Plano { programa, args, env, pasta: p.build.to_path_buf(), log })
 }
 
+/// O ambiente do perfil antes de separar o que vai para o `settings.ini`.
+pub fn env_bruto(perfil: &str, fsr4: bool, hw: Option<&crate::personalizado::Hardware>, perfis: &Perfis, pers: Option<&Aplicado>) -> Res<BTreeMap<String, String>> {
+    match pers {
+        Some(a) => Ok(a.env.clone()),
+        None => match hw {
+            Some(hw) => crate::padroes::env_base(perfis, perfil, hw),
+            None => perfis.env_de(perfil, fsr4),
+        },
+    }
+}
+
+/// As linhas do `settings.ini` que o launcher quer: o que o perfil manda e tem linha no F10, a geração de quadros
+/// inicial do Personalizado, e por cima o que a pessoa guardou nas opções avançadas (`extra`).
+pub fn ini_desejado(
+    perfil: &str,
+    fsr4: bool,
+    hw: Option<&crate::personalizado::Hardware>,
+    perfis: &Perfis,
+    pers: Option<&Aplicado>,
+    extra: &BTreeMap<String, String>,
+) -> Res<BTreeMap<String, String>> {
+    let (_, mut ini) = crate::f10::dividir(&env_bruto(perfil, fsr4, hw, perfis, pers)?);
+    if let Some(a) = pers {
+        for (k, v) in &a.ini {
+            ini.insert((*k).to_string(), v.clone());
+        }
+        for (k, v) in extra {
+            ini.insert(k.clone(), v.clone());
+        }
+    }
+    Ok(ini)
+}
+
 /// Reconfere a build (assinatura + SHA-256 de cada arquivo) e só então inicia.
 pub fn iniciar(p: &Pedido, chaves: &Chaves, carimbo: &str) -> Res<std::process::Child> {
+    iniciar_com(p, chaves, carimbo, None)
+}
+
+/// Como `iniciar`; `pers` é o que o perfil Personalizado montou (ver `personalizado::aplicar`).
+pub fn iniciar_com(p: &Pedido, chaves: &Chaves, carimbo: &str, pers: Option<&Aplicado>) -> Res<std::process::Child> {
     conferir_build(p.build, chaves)?;
     let txt = std::fs::read_to_string(p.build.join("perfis.json"))
         .map_err(|_| Erro::novo("build_corrompida", "sem perfis.json"))?;
     let perfis = Perfis::de_texto(&txt)?;
-    let plano = planejar(p, &perfis, carimbo)?;
+    let plano = planejar_com(p, &perfis, carimbo, pers)?;
     if !plano.programa.is_file() {
         return Err(Erro::novo("build_corrompida", "sem larp.exe"));
     }
@@ -584,7 +656,7 @@ mod testes {
         use crate::sistema::{AMD, INTEL, NVIDIA};
         let v = Path::new("");
         let n = |threads, ram_mb, fabricante| {
-            let p = |aquecer| Pedido { build: v, jogo_exe: v, raiz: v, perfil: "leve", fsr4: false, vram_mb: 8192, threads, ram_mb, fabricante, aquecer };
+            let p = |aquecer| Pedido { build: v, jogo_exe: v, raiz: v, perfil: "leve", fsr4: false, hw: None, mod_menu: false, dred: false, vram_mb: 8192, threads, ram_mb, fabricante, aquecer };
             assert_eq!(threads_de(&p(true)), threads_de(&p(false)), "hoje os dois limites são iguais");
             threads_de(&p(true))
         };
@@ -598,6 +670,35 @@ mod testes {
         assert_eq!(n(28, gb(8), AMD), 4, "vale o menor teto");
         // poucos núcleos mandam mais que os tetos, e nunca menos de 2
         assert_eq!((n(6, gb(64), NVIDIA), n(6, gb(64), AMD), n(1, gb(64), NVIDIA), n(1, None, 0)), (6, 6, 2, 2));
+    }
+
+    #[test]
+    fn menu_de_mods_so_vai_no_ambiente_quando_a_build_traz_e_a_pessoa_nao_desligou() {
+        let perfis = Perfis::de_texto(include_str!("../../dados/perfis.json")).unwrap();
+        let b = Path::new("C:\\build\\bin\\..");
+        let com = |mod_menu| {
+            let jogo = Path::new("C:\\dump\\jogo.exe");
+            let p = Pedido { build: b, jogo_exe: jogo, raiz: Path::new("C:\\raiz"), perfil: "leve", fsr4: true, hw: None, mod_menu, dred: false, vram_mb: 8192, threads: 8, ram_mb: Some(16_000), fabricante: 0, aquecer: false };
+            planejar_com(&p, &perfis, "t", None).unwrap().env
+        };
+        assert_eq!(com(true).get("LARP_MOD_MENU").map(String::as_str), Some("1"));
+        assert!(!com(false).contains_key("LARP_MOD_MENU"));
+    }
+
+    #[test]
+    fn dred_so_depois_de_fechamento_com_erro() {
+        let perfis = Perfis::de_texto(include_str!("../../dados/perfis.json")).unwrap();
+        let env = |dred| {
+            let jogo = Path::new("C:\\dump\\jogo.exe");
+            let p = Pedido { build: Path::new("C:\\build\\bin\\.."), jogo_exe: jogo, raiz: Path::new("C:\\raiz"), perfil: "leve", fsr4: true, hw: None, mod_menu: false, dred, vram_mb: 8192, threads: 8, ram_mb: Some(16_000), fabricante: 0, aquecer: false };
+            planejar_com(&p, &perfis, "t", None).unwrap().env
+        };
+        // abertura normal: nada de DRED (padrão do larp)
+        assert!(!env(false).contains_key("LARP_D3D12_DRED"));
+        // depois de um fechamento com erro: liga; depois de uma sessão que terminou bem: desliga
+        assert!(dred_depois(-1) && dred_depois(3) && !dred_depois(0));
+        assert_eq!(env(dred_depois(1)).get("LARP_D3D12_DRED").map(String::as_str), Some("1"));
+        assert!(!env(dred_depois(0)).contains_key("LARP_D3D12_DRED"));
     }
 
     #[test]

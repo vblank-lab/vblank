@@ -19,6 +19,12 @@ const TAMANHOS = ["1280x720", "800x560", "1024x768", "1920x1080", "2560x1080", "
 const TELAS = ["pronto", "falta_dump", "incompleto", "pasta", "gpu", "sem_rede", "baixando", "instalando", "shaders", "shaders_etapa", "primeira", "jogando", "pronto/primeira", "pronto/continua", "pronto/driver", "pronto/placa", "shaders_continua", "shaders_driver", "shaders_cache", "shaders_custo", "jogando/primeira", "pronto/duas_placas", "pronto/outra_placa", "jogando/outra_placa", "jogando/conta", "jogando/conta_ctl", "pronto/memoria", "pronto/memoria_off", "shaders/conta_prep", "shaders_driver/outra_placa",
   "pronto/novidades", "pronto/detalhes", "pronto/idiomas", "pronto/aviso", "falta_dump/erro", "pronto/atualizando",
   // o que dá errado, e os dados mais compridos que aparecem de verdade
+  // Personalizado, o padrão por placa e as opções avançadas
+  "pers/pers", "pers/pers_mais", "pers/pers_av?mudou=1", "pers/pers_av?gpu=nvidia&cpu=amd", "pronto/detectado?gpu=nvidia&cpu=amd&trocou=2&guardado=1", "pronto/detectado?cpu=xeon&perfil=personalizado",
+  "pronto/detalhes?menu=1", "pronto/novo?menu=novo",
+  // coluna esquerda da tela pronta contra o rodapé: 3 perfis, com e sem menu de mods, com e sem "ainda não testado"
+  "pronto/c1?perfil=fiel&menu=1&gpu=nvidia&cpu=amd", "pronto/c2?perfil=leve", "pronto/c3?perfil=personalizado&menu=1&gpu=nvidia&cpu=amd&trocou=2&guardado=1",
+  "pronto/c4?perfil=personalizado", "pronto/c5?perfil=leve&menu=1&cpu=amd", "pronto/c6?perfil=fiel&gpu=nvidia",
   "sem_permissao/pior", "build_disco_cheio/pior", "build_antivirus", "build_relogio", "build_build_corrompida", "build_sem_build", "build_assinatura",
   "pronto/jogo_erro", "baixando/parado", "pronto/pior", "incompleto/pior", "falta_dump/pior", "baixando/pior"];
 
@@ -59,7 +65,9 @@ async function tamanho(t) {
   await cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
 }
 async function abrir(tela, lang = "pt-BR", mais = "", ms = 2100) {
-  const [demo, t = ""] = tela.split("/");
+  const [dt, extra = ""] = tela.split("?");
+  const [demo, t = ""] = dt.split("/");
+  mais = (extra ? "&" + extra : "") + mais;
   const carregou = new Promise((r) => ouvintes.set("Page.loadEventFired", r));
   await cdp("Page.navigate", { url: `http://127.0.0.1:${porta}/index.html?demo=${demo}&tela=${t}&lang=${lang}${mais}` });
   await carregou; await js("document.fonts.ready.then(() => 1)"); await dorme(ms);
@@ -71,7 +79,7 @@ async function prints([pasta, idiomas = "pt-BR", tam = "1280x720", quais = ""]) 
   await tamanho(tam);
   for (const l of idiomas.split(",")) for (const t of quais ? quais.split(",") : TELAS) {
     await abrir(t, l, "", t === "baixando" || t === "shaders" ? 4300 : 2600);
-    await foto(join(pasta, `${l}-${t.replace("/", "-")}${tam === "1280x720" ? "" : "-" + tam}.png`));
+    await foto(join(pasta, `${l}-${t.replace(/[/?&=]/g, "-")}${tam === "1280x720" ? "" : "-" + tam}.png`));
   }
   console.log("prints em", pasta);
 }

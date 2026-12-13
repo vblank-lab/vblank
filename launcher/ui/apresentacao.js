@@ -97,7 +97,7 @@ const Apresenta = (() => {
     // os dois nomes do meio se afastam para os lados, para nunca se tocarem (Select e Start, Create e Options)
     const topo = (id, [x, y], rotulo, lado) => rot(id, `M${x} ${y - 11}V14`, x + lado * 4, 6, lado < 0 ? "end" : "start", tx(rotulo, lado < 0 ? "end" : "start"));
     const nomes = [
-      topo("view", M.v, nome.combo[0], -1), topo("menu", M.m, nome.combo[1], 1),
+      topo("menu", M.m, nome.combo[2], 1),
       rot("lb", `M${bl0} ${46 + sy}H96`, 90, 46 + sy, "end", tx(nome.lb, "end")),
       rot("rb", `M${br1} ${46 + sy}H424`, 430, 46 + sy, "start", tx(nome.rb, "start")),
       rot("dp", `M${dx - 22} ${dy}H96`, 90, dy, "end", `<g transform="translate(-6 0)">${setas}</g>`),
@@ -195,7 +195,7 @@ const Apresenta = (() => {
     // destaques: o que a pessoa deve apertar neste passo
     el.querySelectorAll(".alvo").forEach((x) => x.classList.remove("alvo"));
     const marca = (sel) => el.querySelectorAll(sel).forEach((x) => x.classList.add("alvo"));
-    if (passo === 1) marca(modo === "teclado" ? '[data-code="F4"]' : '[data-p="view"], [data-p="menu"]');
+    if (passo === 1) marca(modo === "teclado" ? '[data-code="F4"]' : '[data-p="lb"], [data-p="rb"], [data-p="menu"]');
     if (passo === 2) marca(modo === "teclado"
       ? '[data-code="ArrowUp"], [data-code="ArrowDown"], [data-code="Enter"], [data-code="Escape"], [data-code="KeyQ"], [data-code="KeyE"]'
       : '[data-p="up"], [data-p="down"], [data-p="fb"], [data-p="fr"], [data-p="lb"], [data-p="rb"]');
@@ -205,7 +205,7 @@ const Apresenta = (() => {
       marca(`[data-p="${Disp.confirma(fam) ? "fr" : "fb"}"], [data-p="${Disp.volta(fam) ? "fr" : "fb"}"]`);
     }
     // nomes visíveis: só os dos botões que o passo cita (o resto do desenho fica limpo)
-    const citados = passo === 1 ? ["view", "menu"] : passo === 2 ? ["dp", "ok", "voltar", "lb", "rb"] : [];
+    const citados = passo === 1 ? ["lb", "rb", "menu"] : passo === 2 ? ["dp", "ok", "voltar", "lb", "rb"] : [];
     el.querySelectorAll(".rot").forEach((r) => r.classList.toggle("vis", citados.includes(r.dataset.r)));
     const svg = $a("#aprDes svg");
     if (svg) svg.classList.toggle("tem-alvo", !!el.querySelector(".alvo"));
@@ -291,8 +291,8 @@ const Apresenta = (() => {
       const m = el.querySelector(`[data-p="${p}"] .mira`);
       if (m) m.style.transform = `translate(${((g.axes[ax] || 0) * 7).toFixed(1)}px, ${((g.axes[ay] || 0) * 7).toFixed(1)}px)`;
     });
-    // segurar os dois botões do meio por 0,5 s: o anel enche e o menu abre ou fecha
-    const dois = !!(g.buttons[8] && g.buttons[8].pressed && g.buttons[9] && g.buttons[9].pressed);
+    // segurar LB + RB + Menu por 0,4 s: o anel enche e o menu abre ou fecha
+    const dois = [4, 5, 9].every((i) => g.buttons[i] && g.buttons[i].pressed);
     if (dois && !seg.ativo && !seg.feito) { seg.ativo = true; seg.t0 = performance.now(); anel(); }
     if (!dois) { seg.ativo = false; seg.feito = false; pintaAnel(0); }
   }
@@ -300,7 +300,7 @@ const Apresenta = (() => {
     cancelAnimationFrame(seg.raf);
     const passoAnel = () => {
       if (!seg.ativo || !aberta) return;
-      const p = Math.min(1, (performance.now() - seg.t0) / 500);
+      const p = Math.min(1, (performance.now() - seg.t0) / 400);
       pintaAnel(p);
       if (p >= 1) { seg.ativo = false; seg.feito = true; agir("alternar", true); el.querySelector(".anel")?.classList.add("cheio"); dorme(() => el.querySelector(".anel")?.classList.remove("cheio"), 260); return; }
       seg.raf = requestAnimationFrame(passoAnel);
@@ -329,7 +329,7 @@ const Apresenta = (() => {
     const acende = (sel, on) => el.querySelectorAll(sel).forEach((x) => { x.classList.toggle("on", on); x.classList.toggle("demo-on", on); });
     const apertar = (sel, ms = 240) => { acende(sel, true); dorme(() => acende(sel, false), ms); };
     if (passo === 1) {
-      const sel = modo === "teclado" ? '[data-code="F4"]' : '[data-p="view"], [data-p="menu"]';
+      const sel = modo === "teclado" ? '[data-code="F4"]' : '[data-p="lb"], [data-p="rb"], [data-p="menu"]';
       const rodada = () => {
         if (!aberta || passo !== 1) return;
         if (modo === "teclado") { apertar(sel, 600); dorme(() => agir("alternar"), 40); }

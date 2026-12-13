@@ -10,6 +10,9 @@ pub const IDS: [&str; 4] = ["fiel", "leve", "media", "maxima"];
 /// Os que já foram validados jogando. Os outros aparecem como "em breve" e o launcher não os abre.
 pub const DISPONIVEIS: [&str; 2] = ["fiel", "leve"];
 
+/// O perfil que a pessoa monta (`personalizado.rs`). Não é uma linha do perfis.json: parte de Fiel ou Leve.
+pub const PERSONALIZADO: &str = crate::personalizado::ID;
+
 pub fn disponivel(id: &str) -> bool {
     DISPONIVEIS.contains(&id)
 }
@@ -17,6 +20,9 @@ pub fn disponivel(id: &str) -> bool {
 /// Escolha guardada de uma versão em que Média ou Máxima existiam na tela: vira Leve, sem erro nem aviso.
 /// Valor que não é perfil nenhum some (a tela usa a recomendada).
 pub fn migrar(id: &str) -> Option<&'static str> {
+    if id == PERSONALIZADO {
+        return Some(PERSONALIZADO);
+    }
     DISPONIVEIS.iter().copied().find(|d| *d == id).or_else(|| IDS.contains(&id).then_some("leve"))
 }
 
@@ -155,6 +161,13 @@ mod testes {
     use super::*;
 
     #[test]
+    fn personalizado_e_perfil_valido_mas_nao_esta_no_arquivo() {
+        assert_eq!(migrar("personalizado"), Some("personalizado"));
+        assert!(!IDS.contains(&"personalizado"), "o perfis.json assinado não tem linha para ele");
+        assert!(!disponivel("personalizado"), "as listas de Fiel e Leve não mudam");
+    }
+
+    #[test]
     fn escolha_de_perfil_escondido_vira_leve() {
         assert_eq!((migrar("fiel"), migrar("leve"), migrar("media"), migrar("maxima"), migrar("xyz")), (Some("fiel"), Some("leve"), Some("leve"), Some("leve"), None));
     }
@@ -174,10 +187,10 @@ mod testes {
     }
 
     #[test]
-    fn menu_de_mods_vem_desligado_e_so_liga_pela_build() {
-        assert!(!reais().menu_de_mods, "o perfis.json do repo não pode anunciar um menu que a build ainda não tem");
-        let ligado = include_str!("../../dados/perfis.json").replacen("\"menu_de_mods\": false", "\"menu_de_mods\": true", 1);
-        assert!(Perfis::de_texto(&ligado).unwrap().menu_de_mods);
+    fn menu_de_mods_so_liga_pela_build() {
+        assert!(reais().menu_de_mods, "a build 0.2.0 traz o menu de mods");
+        let sem = include_str!("../../dados/perfis.json").replacen("\"menu_de_mods\": true,", "", 1);
+        assert!(!Perfis::de_texto(&sem).unwrap().menu_de_mods, "build antiga, sem a chave: sem menu");
         assert!(!menu_na_build(std::path::Path::new("pasta/que/nao/existe")));
     }
 

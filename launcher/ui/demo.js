@@ -52,11 +52,11 @@
   const handlers = {};
   const notas = pior ? Array(6).fill("Cenas com muita chuva à noite na ponte ficam sem travadas em placas com 6 GB, e o controle DualSense volta a vibrar depois de desconectar.").join("\n") : lang === "pt-BR" ? "Controles genéricos, Switch Pro e 8BitDo funcionam.\nMenos travadas ao dirigir rápido." : "Generic, Switch Pro and 8BitDo controllers work.\nFewer hitches when driving fast.";
   const respostas = {
-    inicial: { versao: "0.2.0", idioma: lang, idiomas: [], perfil: null, raiz: "C:\\vblank.lab", autojogar: false },
+    inicial: { versao: "0.3.0", idioma: lang, idiomas: [], perfil: q.get("perfil") || (String(tela).startsWith("pers") ? "personalizado" : null), raiz: "C:\\vblank.lab", autojogar: false },
     conferir: {
       checklist: { itens, pode_jogar: pode },
       outra_placa: tela === "outra_placa" || pior ? (pior ? "AMD Radeon(TM) RX Vega 11 Processor Graphics" : "AMD Radeon(TM) 780M") : null,
-      recomendado: nvidia ? "fiel" : "leve",
+      recomendado: q.get("gpu") === "forte" ? "fiel" : "leve",
       gpu,
       raiz,
       dump: demo === "falta_dump" || pior ? `${raiz}\\dump` : "D:\\Jogos\\Xbox",
@@ -65,6 +65,14 @@
       jogo_aberto: ["shaders", "shaders_etapa", "shaders_continua", "shaders_custo", "shaders_driver", "shaders_cache", "primeira", "jogando"].includes(demo),
       atualizacao: tela === "aviso" ? "0.2.1" : null,
       preparo: { leve: tela === "primeira" || demo === "primeira" ? "primeira" : tela === "continua" || demo === "shaders_continua" ? "continua" : ["driver", "placa"].includes(tela) ? tela : "" },
+      detectado: {
+        placa: gpu.nome, processador: q.get("cpu") === "amd" ? "AMD Ryzen 7 5800X" : q.get("cpu") === "xeon" ? "Intel Xeon E5-2680 v4" : "Intel Core i5-12400F",
+        classe: nvidia ? "rtx_20_30" : "amd_fsr4", upscaler: nvidia ? "dlss" : "fsr4", selo_placa: nvidia || q.get("gpu") === "intel", selo_cpu: q.get("cpu") === "amd",
+        outras: gpu.outras, trocou: q.get("trocou") === "1" || q.get("trocou") === "2", escolhas_voltaram: q.get("trocou") === "2",
+      },
+      guardado: q.get("guardado") === "1",
+      mod_menu_ligado: true,
+      otimizacoes_extras: true,
       menu_mods: q.get("menu") === "1" || q.get("menu") === "novo",
       menu_visto: q.get("menu") !== "novo",
       build_nova: tela === "novidades" || pior || demo === "baixando" ? { versao: "0.2.0", notas } : null,
@@ -87,6 +95,7 @@
     if (tela === "atualizando") emitir("atualizacao_passo", { fase: "baixando", versao: "0.2.1", baixado: 3 * MB, total: 5 * MB }, 700);
     if (tela === "detalhes") setTimeout(abrirDetalhes, 1300);
     if (tela === "idiomas") setTimeout(abrirIdiomas, 1300);
+    if (String(tela).startsWith("pers")) setTimeout(async () => { await abrirPers(); if (tela === "pers_mais") { persMais = true; desenharPers(); } if (tela === "pers_av") { avGrupos.add("look.tab.display"); avGrupos.add("look.tab.quality"); avAberto = true; await abrirAvancadas(); document.querySelector("#persAvBox").scrollIntoView({ block: "start" }); } }, 1300); // &pers=amd|amd_fg_mvfg|nvidia_com_arquivos|nvidia_sem_arquivos|intel
     if (tela === "jogo_erro") setTimeout(() => handlers.jogo_fim({ payload: -1073741819 }), 1300);
     if (tela === "parado") setTimeout(() => { vel.t = performance.now() - 6000; desenharAndamento(); }, 1700); // a conexão parou
     if (demo === "shaders_custo") setTimeout(() => {
@@ -108,7 +117,7 @@
     const ruins = [], nome = (el) => `${el.id || el.className}:${el.textContent.trim().slice(0, 30)}`;
     const raiz = document.querySelector(".detalhes.on, .idiomas.on, .apr.on");
     const visivel = (el) => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" && el.textContent.trim() && (!raiz || raiz.contains(el));
-    const els = [...document.querySelectorAll(".nome,.titulo,.texto,.numero,.principal,.secundaria,.opcao,.qual-desc,.medidas span,.estado,.versao,.novo,.dica,.btn,.btn-idioma,.recado.on,.btn-recado,.det-tit,.det-sub,.det-txt,.linha b,.linha p,.faq summary,.abertura-txt.on,.apr-p,.apr-passo,.apr-faca,.apr-desenho figcaption,.apr-pe .btn,.menu-btn,.dica-menu")].filter(visivel);
+    const els = [...document.querySelectorAll(".nome,.titulo,.texto,.numero,.principal,.secundaria,.opcao,.qual-desc,.medidas span,.estado,.versao,.novo,.dica,.btn,.btn-idioma,.recado.on,.btn-recado,.det-tit,.det-sub,.det-txt,.linha b,.linha p,.faq summary,.abertura-txt.on,.apr-p,.apr-passo,.apr-faca,.apr-desenho figcaption,.apr-pe .btn,.menu-btn,.dica-menu,.pers-nome,.pers-desc,.pers-op,.pers-motivo,.pers-aviso,.pers-tag")].filter(visivel);
     for (const el of els) {
       // o anel de foco (::after) fica fora da caixa de propósito: mede só o texto
       const faixa = document.createRange(); faixa.selectNodeContents(el);
@@ -173,14 +182,38 @@
     terminarShaders(); comecarShaders("aquecer");
     return passos.map((p) => { handlers.shaders_passo({ payload: p }); return document.querySelector("#andNum").textContent; });
   };
+  let persDemo = null, avDemo = null;
   window.VBLANK_DEMO = {
-    invoke: (cmd) => {
+    invoke: (cmd, args) => {
       // atualizando: a abertura nunca termina (o processo real fecharia e reabriria)
       if (cmd === "abertura") return tela === "atualizando" ? new Promise(() => {}) : Promise.resolve("em_dia");
       if (cmd === "jogar_agora") { // no roteiro gravado: monta shaders e abre
         respostas.conferir.jogo_aberto = true;
         for (let i = 0; i <= 8; i++) emitir("shaders_passo", { fase: "montando", feito: i * 10400, total: 83510 }, 250 + i * 250);
         return Promise.resolve({ aquecimento: "aquecer" });
+      }
+      // Personalizado: as telas de exemplo saem do código de verdade (personalizado-exemplos.json, conferido por um teste do núcleo)
+      if (cmd === "personalizado_painel" || cmd === "personalizado_salvar") {
+        return fetch("personalizado-exemplos.json").then((r) => r.json()).then((todos) => {
+          const base = persDemo || (persDemo = todos[q.get("pers") || "amd"]);
+          if (cmd === "personalizado_salvar") {
+            const e = args.escolhas;
+            persDemo = { ...base, escolhas: e, linhas: base.linhas.map((l) => ({ ...l, escolhido: typeof e[l.id] === "boolean" ? (e[l.id] ? "on" : "off") : (l.id in e ? e[l.id] : l.escolhido) })) };
+          }
+          return JSON.parse(JSON.stringify(persDemo));
+        });
+      }
+      if (cmd === "personalizado_avancadas" || cmd === "personalizado_definir" || cmd === "personalizado_voltar") {
+        avDemo = avDemo || { atual: { shadow_particle_shadows: "off", shadow_grass_shadows: "low", fur_display_quality: "low" }, recomendado: { shadow_particle_shadows: "off", shadow_grass_shadows: "low", fur_display_quality: "low" }, mudados: [], sem_rt: q.get("gpu") === "gtx" };
+        if (cmd === "personalizado_definir") {
+          const k = args.chave;
+          if (args.valor == null || args.valor === avDemo.recomendado[k]) { avDemo.atual[k] = avDemo.recomendado[k] ?? "default"; avDemo.mudados = avDemo.mudados.filter((x) => x !== k); }
+          else { avDemo.atual[k] = args.valor; if (!avDemo.mudados.includes(k)) avDemo.mudados.push(k); }
+        }
+        if (cmd === "personalizado_voltar") { avDemo.atual = { ...avDemo.recomendado }; avDemo.mudados = []; }
+        if (q.get("mudou") === "1" && !avDemo.mudados.length && cmd === "personalizado_avancadas") { avDemo.atual.shadow_particle_shadows = "high"; avDemo.atual.texture_detail = "full"; avDemo.mudados = ["shadow_particle_shadows", "texture_detail"]; }
+        if (cmd === "personalizado_voltar") return fetch("personalizado-exemplos.json").then((r) => r.json()).then((todos) => JSON.parse(JSON.stringify((persDemo = todos[q.get("pers") || "amd"]))));
+        return Promise.resolve(JSON.parse(JSON.stringify(avDemo)));
       }
       if (cmd === "inicial") return fetch("idiomas.json").then((r) => r.json()).then((l) => ({ ...respostas.inicial, idiomas: l.map((i) => i.codigo) }));
       return Promise.resolve(cmd in respostas ? JSON.parse(JSON.stringify(respostas[cmd])) : null);

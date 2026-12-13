@@ -39,6 +39,12 @@ $SDL = @{ versao = '3.4.22'; zip = 'SDL3-3.4.22-win32-x64.zip'
     url = 'https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22-win32-x64.zip'
     zip_sha256 = '274a51d063f1e66dc4a529af80e52e5f9de382be3f045b84f0560d76b277f417'
     dll_sha256 = '6cffcf8abea2d0368ac7685e1e9bdf02a4f8d02bc33f623801f5898de70c9aa1' }
+# NVIDIA DLSS 310.9.16 (produção, não a de desenvolvimento): só dos repositórios oficiais, assinatura da NVIDIA conferida.
+# Entram sem mudança em bin\dlss, onde o larp procura. O larp só as usa em placa RTX; nunca DLL modificada.
+$DLSS = @{ tag = 'v310.9.16'; licenca_sha256 = 'd4216e39ebef5f9b50a6712ebb37beeb5379862a67733a9999c651f21592aaf0'
+    dlls = [ordered]@{
+        'nvngx_dlss.dll'  = 'd00b5b0ab29c3ca101b70c3a5ecb3a01b7ef33766a3383a28a18623083e6123e'
+        'nvngx_dlssg.dll' = '8d59d49b36410dd6b62fef2503a5871d347415bd85d943fa0848563a95dd50c7' } }
 $GCDB = @{ commit = '7593c5fe37f730b9a0dba7f60e1cb2d22ee6e4de'
     url = 'https://raw.githubusercontent.com/mdqinc/SDL_GameControllerDB/7593c5fe37f730b9a0dba7f60e1cb2d22ee6e4de/gamecontrollerdb.txt'
     sha256 = '5156e1b381397ae7d06644d28967668fa9efa17fa3764a0d78d9761a6006c61d' }
@@ -83,7 +89,17 @@ Get-ChildItem -LiteralPath (Join-Path $Pasta 'bin') -Recurse -File -Force | % {
     New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
     Copy-Item -LiteralPath $_.FullName $dst
 }
-Get-ChildItem -LiteralPath $Pasta -Force | ? Name -ne 'bin' | % { $fora += $_.Name + $(if ($_.PSIsContainer) { '\' } else { '' }) }
+# extras\save-pronto (se a build traz): vai inteiro para o pacote, entra no files.json e é conferido como o resto
+$extras = Join-Path $Pasta 'extras\save-pronto'
+if (Test-Path -LiteralPath $extras) {
+    Passo 'copiando extras\save-pronto'
+    Get-ChildItem -LiteralPath $extras -Recurse -File -Force | % {
+        $dst = Join-Path $stage $_.FullName.Substring($Pasta.Length + 1)
+        New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
+        Copy-Item -LiteralPath $_.FullName $dst
+    }
+}
+Get-ChildItem -LiteralPath $Pasta -Force | ? { $_.Name -notin 'bin', 'extras' } | % { $fora += $_.Name + $(if ($_.PSIsContainer) { '\' } else { '' }) }
 
 $usaVc = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes("$stage\bin\larp.exe")) -match '(?i)(VCRUNTIME140|MSVCP140)\S*\.dll'
 if ($usaVc) {
@@ -112,6 +128,19 @@ Copy-Item "$sdlDir\SDL3.dll" "$stage\bin\SDL3.dll" -Force
 $arqDb = Join-Path $Terceiros 'gamecontrollerdb.txt'
 Baixar-Conferido $GCDB.url $arqDb $GCDB.sha256
 Copy-Item $arqDb "$stage\bin\gamecontrollerdb.txt" -Force
+
+Passo "NVIDIA DLSS $($DLSS.tag)"
+New-Item -ItemType Directory -Force "$stage\bin\dlss" | Out-Null
+foreach ($d in $DLSS.dlls.GetEnumerator()) {
+    $arq = Join-Path $Terceiros "dlss-$($DLSS.tag)-$($d.Key)"
+    Baixar-Conferido "https://raw.githubusercontent.com/NVIDIA/DLSS/$($DLSS.tag)/lib/Windows_x86_64/rel/$($d.Key)" $arq $d.Value
+    $a = Get-AuthenticodeSignature -LiteralPath $arq
+    if ($a.Status -ne 'Valid' -or $a.SignerCertificate.Subject -notmatch 'O=NVIDIA Corporation') { throw "$($d.Key) não tem a assinatura da NVIDIA" }
+    Copy-Item -LiteralPath $arq "$stage\bin\dlss\$($d.Key)"
+}
+$licNv = Join-Path $ws 'dados\licenca-nvidia-dlss.txt'
+if ((Sha $licNv) -ne $DLSS.licenca_sha256) { throw 'licenca-nvidia-dlss.txt mudou: rever o hash' }
+Copy-Item $licNv "$stage\bin\dlss\LICENSE-NVIDIA-RTX-SDKs.txt"
 
 Passo 'perfis, requisitos do dump e créditos'
 # variável de bancada (LARP_BENCH_CMD) só entra no pacote de teste local: o perfis.json do repositório nunca a leva

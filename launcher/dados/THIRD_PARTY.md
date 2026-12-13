@@ -51,6 +51,14 @@ comunidade. Licença zlib:
        misrepresented as being the original software.
     3. This notice may not be removed or altered from any source distribution.
 
+## NVIDIA DLSS (`bin/dlss/`)
+
+`nvngx_dlss.dll` (upscaler DLSS) e `nvngx_dlssg.dll` (geração de quadros DLSS), versão 310.9.16 de produção,
+copiadas sem mudança de https://github.com/NVIDIA/DLSS (tag `v310.9.16`, pasta `lib/Windows_x86_64/rel`), com a assinatura
+digital da NVIDIA. Só são usadas em placas NVIDIA GeForce RTX. Licença: "NVIDIA RTX SDKs LICENSE" (v. March 14, 2024), cópia
+em `bin/dlss/LICENSE-NVIDIA-RTX-SDKs.txt`. NVIDIA, GeForce, RTX e DLSS são marcas da NVIDIA Corporation, usadas só para
+dizer de que se trata. O vblank.lab não é da NVIDIA nem tem apoio dela.
+
 ## AMD FidelityFX SDK (`bin/fsr/`)
 
 DLLs de upscaling e geração de quadros da AMD (FSR), redistribuídas como o larp as distribui.
