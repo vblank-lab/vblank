@@ -57,6 +57,7 @@ O código segue a licença dos projetos em que se baseia (GPL-3.0, veja [LICENSE
 
 ## Acompanhe
 
+- 🌐 Site: [vblank.pages.dev](https://vblank.pages.dev)
 - 🔴 Lives de desenvolvimento: [youtube.com/@vblanklab](https://www.youtube.com/@vblanklab)
 - 💬 Comunidade: [fluxer.gg/5QO5Z1Wg](https://fluxer.gg/5QO5Z1Wg)
 - 𝕏 [x.com/vblanklab](https://x.com/vblanklab)
