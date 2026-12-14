@@ -19,7 +19,7 @@
 
 A primeira abertura monta os shaders e pode levar de 10 a 40 minutos, ou mais em PCs lentos. As próximas são rápidas.
 
-**Ainda em teste.** Novidades do launcher 0.3.1 e da build 0.3.0: menu de mods novo dentro do jogo (**F4**, ou segure **LB + RB + Menu** no controle), tempo certo no preparo dos shaders, abertura nova no launcher e um canto de suporte, com resposta no próprio launcher. Relatórios só são enviados se você aceitar ([o que vai e o que não vai](launcher/README.md#segurança)). A nossa máquina de referência é uma AMD RX 6600M; em NVIDIA ainda estamos começando a testar. Defeitos conhecidos: pontilhado e rastro atrás de carros em movimento, e imagem repetida embaixo do carro com a geração de quadros ligada (**F11** liga e desliga; começa desligada).
+**Ainda em teste.** Novidades do launcher 0.3.1 e da build 0.3.0: menu de mods novo dentro do jogo (**F4**, ou segure **LB + RB + Menu** no controle), tempo mais perto do real no preparo dos shaders, abertura nova no launcher e um canto de suporte, com resposta no próprio launcher. Relatórios só são enviados se você aceitar ([o que vai e o que não vai](launcher/README.md#segurança)). A nossa máquina de referência é uma AMD RX 6600M; em NVIDIA ainda estamos começando a testar. Defeitos conhecidos: pontilhado e rastro atrás de carros em movimento, e imagem repetida embaixo do carro com a geração de quadros ligada (**F11** liga e desliga; começa desligada).
 
 Mais detalhes em [launcher/README.md](launcher/README.md). O código-fonte da build vai junto em cada [release](https://github.com/vblank-lab/vblank/releases).
 
